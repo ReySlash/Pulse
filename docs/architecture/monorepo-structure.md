@@ -5,7 +5,7 @@ Pulse uses one repository with independently built and deployed application area
 ```text
 apps/
   web/          React, TypeScript, Vite, Tailwind, and shadcn/ui
-  api/          ASP.NET Core modular monolith (to be scaffolded)
+  api/          ASP.NET Core modular monolith (foundation implemented; product modules pending)
 infrastructure/ Deployment and operational configuration
 docs/           Product, architecture, quality, and planning documentation
 ```

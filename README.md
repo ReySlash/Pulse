@@ -30,14 +30,14 @@ This documentation records the product and technical discovery for Pulse. Decisi
 | Document | Purpose | State |
 | --- | --- | --- |
 | [System architecture](docs/architecture/system-architecture.md) | Deployment and runtime shape | Drafted at high level |
-| [Monorepo structure](docs/architecture/monorepo-structure.md) | Application and dependency boundaries | Scaffolded; API pending |
+| [Monorepo structure](docs/architecture/monorepo-structure.md) | Application and dependency boundaries | Foundation implemented; product modules pending |
 | [Module boundaries](docs/architecture/module-boundaries.md) | Backend product areas | Drafted at high level |
 | [Domain model](docs/architecture/domain-model.md) | Concepts and relationships | Drafted; persistence model open |
 | [Data architecture](docs/architecture/data-architecture.md) | Storage and aggregation design | Drafted; detailed design open |
 | [Ingestion pipeline](docs/architecture/ingestion-pipeline.md) | Event delivery and processing | Drafted; limits open |
 | [Security architecture](docs/architecture/security-architecture.md) | Security requirements and boundaries | Drafted; threat review open |
-| [Deployment architecture](docs/architecture/deployment-architecture.md) | VPS deployment approach | Drafted; operations details open |
-| [Technology stack](docs/architecture/technology-stack.md) | Selected and candidate technologies | Drafted; compatibility verification pending |
+| [Deployment architecture](docs/architecture/deployment-architecture.md) | VPS and Vercel deployment topology | Approved topology; execution details pending |
+| [Technology stack](docs/architecture/technology-stack.md) | Selected and candidate technologies | Drafted; foundation compatibility verified |
 | [Decision records](docs/architecture/decisions/README.md) | ADR index and decision status | Drafted |
 
 ## Quality and planning
@@ -47,10 +47,10 @@ This documentation records the product and technical discovery for Pulse. Decisi
 | [Testing strategy](docs/quality/testing-strategy.md) | Agreed minimum verification | Drafted; detailed suite open |
 | [Acceptance criteria](docs/quality/acceptance-criteria.md) | MVP outcome checks | Drafted; numeric criteria open |
 | [Performance targets](docs/quality/performance-targets.md) | Measurable performance limits | Open; numeric targets pending |
-| [Implementation plan](docs/planning/implementation-plan.md) | Ordered implementation work | Ready for implementation |
-| [Milestones](docs/planning/milestones.md) | Release checkpoints | Ready for implementation |
-| [Backlog](docs/planning/backlog.md) | Prioritized implementation items | Ready for implementation |
-| [Development workflow](docs/planning/development-workflow.md) | Branching, PR promotion, CI, and deployment flow | Approved; baseline CI added, application checks pending |
+| [Implementation plan](docs/planning/implementation-plan.md) | Ordered implementation work | M1 foundation in progress; deployment remains |
+| [Milestones](docs/planning/milestones.md) | Release checkpoints | M1 foundation partially complete |
+| [Backlog](docs/planning/backlog.md) | Prioritized implementation items | M1 deployment remaining; M2 next product milestone |
+| [Development workflow](docs/planning/development-workflow.md) | Branching, PR promotion, CI, and deployment flow | Approved; repository and application checks present |
 | [Risks](docs/quality/risks.md) | Known product and operational risks | Drafted |
 
 ## Discovery state

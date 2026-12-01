@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:18.4-alpine3.24
+    container_name: pulse-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - /srv/pulse/postgres:/var/lib/postgresql/data
+    networks:
+      - pulse-internal
+    healthcheck:
+      test:
+        ["CMD-SHELL", 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  api:
+    build:
+      context: ./apps/api
+    container_name: pulse-api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+    ports:
+      - "${PULSE_API_BIND_IP:-127.0.0.1}:${PULSE_API_PORT:-8080}:8080"
+    networks:
+      - pulse-internal
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+networks:
+  pulse-internal:
+    name: pulse-internal

@@ -38,6 +38,8 @@ The production API hostname `pulse-api.reyslash.com` resolves to the old VPS ing
 
 The one-gigabyte VPS constraint requires memory-aware container limits, bounded application processes, and resource checks before enabling additional services. Pulse must not be installed on the old VPS beside its existing PostgreSQL and `job-tracker-api` workloads unless the topology is explicitly reconsidered.
 
+The repository artifacts for this topology are `docker-compose.production.yaml`, `infrastructure/pulse-production.env.example`, and `infrastructure/nginx/pulse-api.conf`. The production environment file is created outside Git on the new VPS; only its non-secret example is committed.
+
 ## Application health endpoints
 
 The API exposes two unauthenticated operational endpoints for the container runtime and reverse proxy:

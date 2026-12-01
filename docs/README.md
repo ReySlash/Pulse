@@ -10,6 +10,7 @@ This documentation records Pulse product discovery, technical specifications, ar
 - [Telemetry specification](specifications/telemetry-specification.md)
 - [API specification](specifications/api-specification.md)
 - [System architecture](architecture/system-architecture.md)
+- [Monorepo structure](architecture/monorepo-structure.md)
 - [Security architecture](architecture/security-architecture.md)
 - [Testing strategy](quality/testing-strategy.md)
 - [Implementation plan](planning/implementation-plan.md)

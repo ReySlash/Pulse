@@ -18,7 +18,8 @@ def main() -> int:
     checked = 0
 
     for markdown_file in sorted(repository.rglob("*.md")):
-        if ".git" in markdown_file.parts:
+        ignored_directories = {".git", "node_modules", "dist", "dist-ssr"}
+        if any(part in ignored_directories for part in markdown_file.relative_to(repository).parts):
             continue
 
         text = markdown_file.read_text(encoding="utf-8")

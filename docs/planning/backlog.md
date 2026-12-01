@@ -4,9 +4,9 @@ Priority levels: P0 is required for the MVP path, P1 supports the MVP, and P2 is
 
 ## P0 — required
 
-- M1: Verify protected `main`/`preview` pull-request flow and extend the initial CI workflow with backend/frontend builds and tests. The `preview` branch, documentation baseline, and repository validation job are already in place.
-- M1: Create .NET 10 backend, React/Vite frontend, PostgreSQL, EF Core, Docker Compose, configuration, migrations, and local run workflow.
-- M1: Deploy API to the VPS behind the reverse proxy and deploy frontend to Vercel at the approved production domain.
+- M1: Verify protected `main`/`preview` pull-request flow and extend the initial CI workflow with backend/frontend builds and tests. Repository validation, frontend lint/build, and backend restore/build jobs are implemented; branch protection still requires verification.
+- M1: Create .NET 10 backend, React/Vite frontend, PostgreSQL, EF Core, Docker Compose, configuration, migrations, health checks, and local run workflow. Local foundation implementation is complete; deployment remains.
+- M1: Deploy the `main` API and PostgreSQL stack to the new VPS behind the old VPS Nginx reverse proxy, deploy the `main` frontend to Vercel at the approved production domain, and verify frontend-only Vercel previews from `preview`.
 - M2: Implement owner provisioning, ASP.NET Core Identity password hashing, 12-character password policy, breached-password screening, sessions, lockout, CSRF, and manual recovery.
 - M2: Implement project registration with display name, lowercase mutable slug, public HTTPS health URL, archive lifecycle, and read-only archived history.
 - M2: Implement production ingestion key generation, one-time display, keyed hashing, revocation, and replacement.

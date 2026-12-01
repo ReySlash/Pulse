@@ -16,7 +16,7 @@ Protect `preview`, but keep it less restrictive than `main` because it is the in
 
 - Require pull requests before merging.
 - Require conversation resolution before merging.
-- Require the `Validate repository` CI status check now; add the backend, frontend, unit-test, and integration-test checks as those projects are added.
+- Require the repository validation, backend, and frontend application CI status checks; add unit-test and integration-test checks as those projects are added.
 - Require one approval when an independent reviewer is available; otherwise add this requirement when the review process has a second collaborator.
 - Require the branch to be up to date before merging when that option is available.
 - Do not allow force pushes or branch deletion.
@@ -29,12 +29,12 @@ The first commit on `preview` establishes the branch baseline. The current basel
 1. Create a feature branch from the latest `preview`.
 2. Implement the change and add or update the relevant tests and documentation.
 3. Push the feature branch and open a pull request into `preview`.
-4. Review the pull request and wait for all required CI checks to pass. The current CI validates repository files, Markdown links, and whitespace; it will be extended to build the backend and frontend, run unit and integration tests, and validate deployment artifacts.
+4. Review the pull request and wait for all required CI checks to pass. The current CI validates repository files, Markdown links, whitespace, the frontend lint/build, and the backend restore/build; it will be extended with unit and integration tests and deployment-artifact validation.
 5. Merge the approved pull request into `preview`.
-6. Validate the integrated change using the preview environment. For the MVP, frontend review uses the Vercel preview deployment; there is no separate staging API, so preview frontend traffic uses the configured production API and production authentication controls.
+6. Validate the integrated change using the preview environment. The `preview` branch deploys only the frontend to a Vercel preview URL; there is no preview API or database, so preview frontend traffic uses the configured production API and production authentication controls.
 7. When the integrated change is acceptable, open a pull request from `preview` into `main`.
 8. Require review and a clean CI run again, then merge the pull request into `main`.
-9. Deploy the `main` commit using the production deployment procedure and verify the health checks and release smoke test.
+9. Deploy the `main` commit using the production deployment procedure: publish the frontend to Vercel, deploy the API and PostgreSQL Compose stack to the new VPS, and route the API through the old VPS Nginx ingress. Verify the health checks and release smoke test.
 10. Delete the feature branch after its pull request has merged, both locally and on GitHub. Keep `main` and `preview` as long-lived branches.
 
 ## Pull request rules
@@ -53,4 +53,4 @@ The first commit on `preview` establishes the branch baseline. The current basel
 
 ## Current repository state
 
-The repository currently contains the product, architecture, quality, MVP planning documentation, agent instructions, the initial repository CI workflow, and the React/Vite web scaffold under `apps/web`. `preview` is pushed to `origin` with the documentation and CI baseline; the ASP.NET Core API, component-specific CI jobs, and deployment workflows remain M1 — Foundation work. The deployment target remains the documented split deployment: ASP.NET Core and PostgreSQL via Docker Compose on the existing VPS, with the React/Vite frontend on Vercel.
+The repository currently contains the product, architecture, quality, MVP planning documentation, agent instructions, the React/Vite frontend, the ASP.NET Core API foundation, Docker Compose configuration, health checks, and repository/application CI. `preview` contains the merged M1 local foundation. The approved deployment topology is frontend-only Vercel previews from `preview`, and production frontend plus API deployment from `main`; the API and PostgreSQL run on the new VPS behind the old VPS Nginx ingress.

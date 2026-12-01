@@ -1,0 +1,22 @@
+# Monorepo structure
+
+Pulse uses one repository with independently built and deployed application areas. Each application owns the files and dependency manager for its own ecosystem.
+
+```text
+apps/
+  web/          React, TypeScript, Vite, Tailwind, and shadcn/ui
+  api/          ASP.NET Core modular monolith (foundation implemented; product modules pending)
+infrastructure/ Deployment and operational configuration
+docs/           Product, architecture, quality, and planning documentation
+```
+
+## Change ownership
+
+- Web-only changes run web validation and can trigger only the frontend deployment.
+- API-only changes run API validation and can trigger only the API deployment.
+- Infrastructure changes can require both application validations and deployments.
+- Documentation-only changes run repository and documentation validation.
+
+The web application owns its `package.json`, `pnpm-lock.yaml`, and Node.js dependencies under `apps/web`. The API will own its `.sln`, `.csproj`, and NuGet dependencies under `apps/api`.
+
+The CI workflow must keep an always-running aggregate check for branch protection. Component-specific jobs may be conditional, but the required aggregate check must report a result for every pull request so a skipped path-specific job does not leave a required check pending.

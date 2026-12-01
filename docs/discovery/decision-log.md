@@ -118,6 +118,7 @@ Decisions below were selected by the user during discovery. Recommendations not 
 | DEC-115 | Sort request-performance rows by request count descending by default and support sorting by request count, error rate, or p95 duration. | Approved |
 | DEC-116 | Show the top 10 exception groups by count with type, normalized message, count, first seen, and last seen. | Approved |
 | DEC-117 | Show five recent redacted examples when an exception group is opened. | Approved |
+| DEC-118 | Use `preview` as the shared review/integration branch, promote reviewed and CI-passing changes to `main`, and delete short-lived feature branches after merge. | Approved |
 | DEC-080 | Allow credentialed browser API requests only from `https://pulse.reyslash.com`; reject all other origins. | Approved |
 | DEC-081 | Use ASP.NET Core’s antiforgery cookie/header flow for dashboard CSRF protection. | Approved |
 | DEC-082 | Use a Vercel CNAME for `pulse.reyslash.com` and an A/AAAA record to the VPS for `pulse-api.reyslash.com`. | Approved |

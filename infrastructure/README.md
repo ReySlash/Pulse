@@ -24,6 +24,6 @@ Production uses [`docker-compose.production.yaml`](../docker-compose.production.
 docker compose --env-file /etc/pulse/pulse.env -f docker-compose.production.yaml up -d --build
 ```
 
-The production Compose file does not publish PostgreSQL and stores it in the Docker-managed `pulse-postgres-data` volume. The API binds to the new VPS private address (`10.0.0.216:8080`), and the old VPS Nginx reverse proxy forwards `pulse-api.reyslash.com` to that address using [`nginx/pulse-api.conf`](nginx/pulse-api.conf). TLS certificates remain managed by the existing Nginx/Certbot setup on the old VPS.
+The production Compose file does not publish PostgreSQL and stores it in the Docker-managed `pulse-postgres-data` volume mounted at `/var/lib/postgresql`, matching the PostgreSQL 18 image layout. The API binds to the new VPS private address (`10.0.0.216:8080`), and the old VPS Nginx reverse proxy forwards `pulse-api.reyslash.com` to that address using [`nginx/pulse-api.conf`](nginx/pulse-api.conf). TLS certificates remain managed by the existing Nginx/Certbot setup on the old VPS.
 
 Production deployment rules are branch-specific: only `main` deploys this API/database stack. The `preview` branch deploys the frontend only to Vercel preview and does not change either VPS.

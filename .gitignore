@@ -1,0 +1,27 @@
+# Dependencies and build output
+node_modules/
+.pnpm-store/
+dist/
+dist-ssr/
+bin/
+obj/
+
+# Logs and local environment files
+*.log
+*.local
+.env
+.env.*
+!.env.example
+
+# Tooling and operating-system files
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Local test and coverage output
+coverage/
+TestResults/
+
+# Postgres data directory
+data/

@@ -30,6 +30,7 @@ This documentation records the product and technical discovery for Pulse. Decisi
 | Document | Purpose | State |
 | --- | --- | --- |
 | [System architecture](docs/architecture/system-architecture.md) | Deployment and runtime shape | Drafted at high level |
+| [Monorepo structure](docs/architecture/monorepo-structure.md) | Application and dependency boundaries | Scaffolded; API pending |
 | [Module boundaries](docs/architecture/module-boundaries.md) | Backend product areas | Drafted at high level |
 | [Domain model](docs/architecture/domain-model.md) | Concepts and relationships | Drafted; persistence model open |
 | [Data architecture](docs/architecture/data-architecture.md) | Storage and aggregation design | Drafted; detailed design open |

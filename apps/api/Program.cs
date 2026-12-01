@@ -23,7 +23,9 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-if (!app.Environment.IsDevelopment())
+var reverseProxyTerminatesTls = builder.Configuration.GetValue<bool>("ReverseProxy:TerminatesTls");
+
+if (!app.Environment.IsDevelopment() && !reverseProxyTerminatesTls)
 {
     app.UseHttpsRedirection();
 }

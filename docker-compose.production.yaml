@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
-      - /srv/pulse/postgres:/var/lib/postgresql/data
+      - pulse-postgres-data:/var/lib/postgresql/data
     networks:
       - pulse-internal
     healthcheck:
@@ -39,3 +39,7 @@ services:
 networks:
   pulse-internal:
     name: pulse-internal
+
+volumes:
+  pulse-postgres-data:
+    name: pulse-postgres-data

@@ -2,7 +2,7 @@
 
 | Milestone | Outcome | Depends on | Exit criteria |
 | --- | --- | --- | --- |
-| M1 — Foundation | Local and deployed application skeleton | None | Backend, frontend, PostgreSQL, Docker Compose, Vercel preview, API domain, and TLS work in a repeatable environment. |
+| M1 — Foundation | Local and deployed application skeleton | None | `preview` exists as the review/integration branch; `main` and `preview` use pull-request protection and required CI; backend, frontend, PostgreSQL, Docker Compose, Vercel preview, API domain, and TLS work in a repeatable environment. |
 | M2 — Secure owner and projects | Owner can sign in and manage monitored projects | M1 | Owner authentication, CSRF, sessions, project registration, archive flow, health URL editing, and key lifecycle work. |
 | M3 — Telemetry path | Kinetiq can deliver trusted request and exception events | M2 | Valid events are stored, invalid batches are rejected, duplicates are safe, redaction is verified, and Kinetiq remains unaffected by Pulse outages. |
 | M4 — Monitoring and analytics | Pulse derives trusted availability and performance data | M3 | Probes, incidents, monitoring gaps, aggregates, p95, error rate, fingerprints, and retention work against test scenarios. |

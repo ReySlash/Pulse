@@ -15,6 +15,7 @@ This documentation records Pulse product discovery, technical specifications, ar
 - [Implementation plan](planning/implementation-plan.md)
 - [Milestones](planning/milestones.md)
 - [Backlog](planning/backlog.md)
+- [Development workflow](planning/development-workflow.md)
 - [Discovery progress](discovery/discovery-progress.md)
 - [Decision log](discovery/decision-log.md)
 - [Open questions](discovery/open-questions.md)

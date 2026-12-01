@@ -49,6 +49,7 @@ This documentation records the product and technical discovery for Pulse. Decisi
 | [Implementation plan](planning/implementation-plan.md) | Ordered implementation work | Awaiting discovery completion |
 | [Milestones](planning/milestones.md) | Release checkpoints | Awaiting discovery completion |
 | [Backlog](planning/backlog.md) | Prioritized implementation items | Awaiting discovery completion |
+| [Development workflow](planning/development-workflow.md) | Branching, PR promotion, CI, and deployment flow | Approved workflow; implementation pending |
 | [Risks](planning/risks.md) | Known product and operational risks | Drafted |
 
 ## Discovery state

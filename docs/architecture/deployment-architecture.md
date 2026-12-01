@@ -14,6 +14,17 @@
 - Do not send Pulse self-telemetry in the MVP.
 - Automated backups are excluded; data can be lost if the VPS or disk fails.
 
+## Application health endpoints
+
+The API exposes two unauthenticated operational endpoints for the container runtime and reverse proxy:
+
+- `/health/live` is a liveness check. It runs without dependency checks and returns success when the API process can serve requests.
+- `/health/ready` is a readiness check. It runs the PostgreSQL health check and returns HTTP 503 when the database is unavailable.
+
+The PostgreSQL check is registered through ASP.NET Core’s health-check pipeline in `apps/api/src/Health`. It creates a scoped `AppDbContext`, calls `CanConnectAsync`, and reports the result without exposing application data. Liveness and readiness are intentionally separate so a database outage can remove the container from service without making a healthy API process appear dead.
+
+For local Compose runs, the API receives its connection string from `ConnectionStrings__DefaultConnection`, and the API service waits for PostgreSQL’s Compose health check before starting. Production deployments must provide the equivalent value through the deployment environment or secret store.
+
 ## Operational details still open
 
 VPS capacity, DNS records, proxy product, CORS and cookie configuration, container update and rollback flow, secret injection, firewall policy, PostgreSQL volume and maintenance, backup decision after MVP, migrations during deployment, resource monitoring, and restore objectives require discovery. The $0 target depends on existing infrastructure and applicable Vercel free-tier limits and is not independently verified.

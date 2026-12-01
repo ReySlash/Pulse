@@ -2,7 +2,7 @@
 
 ## Current state
 
-Requirements discovery is in progress. Product vision, initial MVP boundary, first integration, main telemetry behavior, dashboard signals, initial architecture direction, and deployment constraints have been captured. Full technical specifications are not yet complete.
+Requirements discovery is complete enough for MVP implementation planning. Product vision, MVP boundary, first integration, telemetry contract, dashboard behavior, architecture direction, security boundaries, and deployment constraints have been captured. Fine-grained implementation details remain intentionally open and are tracked for resolution during the relevant milestone.
 
 ## Established stages
 
@@ -14,13 +14,12 @@ Requirements discovery is in progress. Product vision, initial MVP boundary, fir
 - **Stage 6 — Integration protocols:** versioned JSON HTTP and NestJS TypeScript package selected; batching bounds and retry specifics remain open.
 - **Stage 7 — Active monitoring:** health probe interval, timeout, threshold, recovery rule, and URL boundary established; scheduler/SSRF details remain open.
 - **Stage 8 — Analytics and UX:** core metrics, ranges, refresh, bucket widths, and availability measure established; detailed screens and edge cases remain open.
-- **Stages 9–17:** non-functional targets, data/security details, API contracts, AI plan, deployment operations, QA gates, and implementation milestones require further discovery.
+- **Stages 9–17:** the MVP direction is established; detailed performance targets, API wire schemas, operational procedures, QA gates, and future AI design remain implementation-time or post-MVP work.
 
-## Next discovery topics
+## Implementation-time questions
 
-1. Resolve telemetry schema, payload/rate limits, client batching/retry behavior, and deduplication window.
-2. Define authentication/session security and project/environment authorization rules.
-3. Define dashboard states, exception fingerprinting, time boundaries, and p95 distribution storage.
-4. Complete SSRF and privacy threat modeling; confirm applicable privacy obligations.
-5. Verify .NET 10 and dependency compatibility, then specify deployment, migration, recovery, and testing details.
-6. Complete requirement traceability, implementation milestones, and the definition of done.
+1. Finalize exact wire schemas, detector expressions, database schema, and endpoint contracts.
+2. Verify .NET 10 and dependency compatibility at implementation start.
+3. Set numeric performance targets after the initial workload model and baseline measurements.
+4. Complete deployment, migration, monitoring, and manual recovery procedures.
+5. Revisit backup, MFA, and preview-origin exposure before broader use.

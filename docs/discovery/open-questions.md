@@ -11,6 +11,7 @@ These decisions remain necessary for complete implementation specifications. The
 ## Identity and projects
 
 - Password policy, password hashing, session model/lifetime, recovery, sign-in rate limits, and whether MFA should follow MVP.
+- Password length, breached-password screening, session lifetime, failed-sign-in protection, recovery, MVP password hashing, and browser session transport are resolved; MFA follow-up and any Argon2id migration remain deferred.
 - Exact project/environment terminology and whether production key is the only key initially.
 - Whether and how permanently deleting an archived project is supported.
 - Exact authorization rules for owner APIs, project APIs, and ingestion credentials.
@@ -18,10 +19,10 @@ These decisions remain necessary for complete implementation specifications. The
 ## Telemetry and ingestion
 
 - Request/exception JSON schema, field types, route normalization, method/status validation, and schema evolution policy.
-- Maximum batch count and bytes, request rate values, event size limits, and timestamp acceptance window.
+- Remaining payload constraints and the next specification area. Type-specific field validation, common required fields, allowed event types, unknown-event handling, queue bounds, flush/retry/shutdown behavior, event size, deduplication retention, batch limits, per-key request rate, timestamp acceptance window, dropped-telemetry logging, shared-envelope choice, duration units, status-code range, method set, environment value, successful response fields, error fields, HTTP status mapping, rate-limit retry timing, key transport, key format/entropy, compatibility policy, endpoint path, media type, top-level property, event ID format, and timestamp format are resolved.
 - SDK flush thresholds, retry count/backoff, in-memory bounds, shutdown behavior, and how dropped telemetry is surfaced.
 - Deduplication retention period and behavior for IDs reused after that period.
-- Exception fingerprint algorithm and sanitization of messages and stack traces.
+- Exact detector definitions, handling when a detector may have missed an unfamiliar secret format, and placeholder naming for every category. False-positive policy is resolved: redact suspected matches.
 - Whether any linked request/trace identifier is needed; current exception contract does not include one.
 - Exact accepted/duplicate response and standard error formats.
 
@@ -51,6 +52,8 @@ These decisions remain necessary for complete implementation specifications. The
 ## Operations and quality
 
 - VPS capacity, domain/DNS, reverse proxy choice, frontend hosting, secret management, firewall, container updates, rollback, and migration strategy.
+- Whether preview API access should be revisited before public deployment. Preview matching is limited to Pulse Vercel project URLs; production DNS records, trusted CORS origin, and ASP.NET Core antiforgery approach are resolved.
+- Availability incident timeline details. Exception-group detail behavior, exception-group table, request-performance sorting controls, table columns, route-list behavior, project-detail sections, default range, initial loading-state, stale threshold and display behavior, empty-state behavior, overview-card metric range, active/archived project navigation, project-card ordering, global overview behavior, API failure behavior, and manual refresh are resolved; additional health fields are ignored; response size/content type and semantics are resolved as `application/json`, max 4 KB, HTTP 2xx, plus `{ "status": "healthy" }`; recovery behavior after gaps, current status during gaps, dashboard behavior for periods with only monitoring gaps, worker-delay behavior, probe concurrency, DNS rebinding defenses, redirect behavior, final URL validation, health URL updates, slug format, slug mutability, and registration fields are resolved.
 - Whether the no-backup decision remains acceptable before production deployment.
 - Pulse internal health checks and operational monitoring, given self-telemetry is excluded.
 - Numeric performance, availability, resource, accessibility, and recovery targets.

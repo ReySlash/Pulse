@@ -17,5 +17,6 @@
 - 5xx error rate, per-route/method grouping, and p95 bucket calculations are correct.
 - Archived projects stop ingestion/probing and retain read-only history.
 - Authentication and project/credential boundaries prevent unauthorized access.
+- Each supported exception redaction category has unit coverage, and integration tests verify that redacted values never reach stored telemetry.
 
 Test frameworks, Testcontainers usage, SDK test strategy, browser automation tool, load/security tests, CI gates, and coverage targets remain open.

@@ -6,59 +6,59 @@ This documentation records the product and technical discovery for Pulse. Decisi
 
 | Document | Purpose | State |
 | --- | --- | --- |
-| [Vision](product/vision.md) | Product outcome and audience | Drafted |
-| [Problem statement](product/problem-statement.md) | Current pain and intended value | Drafted |
-| [Product requirements](product/product-requirements.md) | Product goals and outcome requirements | Drafted |
-| [User workflows](product/user-workflows.md) | Agreed primary operating workflow | Drafted |
-| [Scope and releases](product/scope-and-releases.md) | MVP boundaries and deferred work | Drafted |
-| [Glossary](product/glossary.md) | Shared domain terms | Drafted |
+| [Vision](docs/product/vision.md) | Product outcome and audience | Drafted |
+| [Problem statement](docs/product/problem-statement.md) | Current pain and intended value | Drafted |
+| [Product requirements](docs/product/product-requirements.md) | Product goals and outcome requirements | Drafted |
+| [User workflows](docs/product/user-workflows.md) | Agreed primary operating workflow | Drafted |
+| [Scope and releases](docs/product/scope-and-releases.md) | MVP boundaries and deferred work | Drafted |
+| [Glossary](docs/product/glossary.md) | Shared domain terms | Drafted |
 
 ## Specifications
 
 | Document | Purpose | State |
 | --- | --- | --- |
-| [Functional requirements](specifications/functional-requirements.md) | Agreed product behavior | Drafted; open details noted |
-| [Non-functional requirements](specifications/non-functional-requirements.md) | Constraints and quality goals | Drafted; targets incomplete |
-| [Telemetry specification](specifications/telemetry-specification.md) | Event types, fields, retention, and privacy | Drafted; protocol details open |
-| [Integrations specification](specifications/integrations-specification.md) | Kinetiq integration and health probes | Drafted; package contract open |
-| [Analytics specification](specifications/analytics-specification.md) | Dashboard metrics and time windows | Drafted; query details open |
-| [API specification](specifications/api-specification.md) | Ingestion and management API contracts | Drafted; wire contracts open |
-| [AI specification](specifications/ai-specification.md) | AI/MCP direction | Drafted as a deferral |
+| [Functional requirements](docs/specifications/functional-requirements.md) | Agreed product behavior | Drafted; open details noted |
+| [Non-functional requirements](docs/specifications/non-functional-requirements.md) | Constraints and quality goals | Drafted; targets incomplete |
+| [Telemetry specification](docs/specifications/telemetry-specification.md) | Event types, fields, retention, and privacy | Drafted; protocol details open |
+| [Integrations specification](docs/specifications/integrations-specification.md) | Kinetiq integration and health probes | Drafted; package contract open |
+| [Analytics specification](docs/specifications/analytics-specification.md) | Dashboard metrics and time windows | Drafted; query details open |
+| [API specification](docs/specifications/api-specification.md) | Ingestion and management API contracts | Drafted; wire contracts open |
+| [AI specification](docs/specifications/ai-specification.md) | AI/MCP direction | Drafted as a deferral |
 
 ## Architecture
 
 | Document | Purpose | State |
 | --- | --- | --- |
-| [System architecture](architecture/system-architecture.md) | Deployment and runtime shape | Drafted at high level |
-| [Module boundaries](architecture/module-boundaries.md) | Backend product areas | Drafted at high level |
-| [Domain model](architecture/domain-model.md) | Concepts and relationships | Drafted; persistence model open |
-| [Data architecture](architecture/data-architecture.md) | Storage and aggregation design | Drafted; detailed design open |
-| [Ingestion pipeline](architecture/ingestion-pipeline.md) | Event delivery and processing | Drafted; limits open |
-| [Security architecture](architecture/security-architecture.md) | Security requirements and boundaries | Drafted; threat review open |
-| [Deployment architecture](architecture/deployment-architecture.md) | VPS deployment approach | Drafted; operations details open |
-| [Technology stack](architecture/technology-stack.md) | Selected and candidate technologies | Drafted; compatibility verification pending |
-| [Decision records](architecture/decisions/README.md) | ADR index and decision status | Drafted |
+| [System architecture](docs/architecture/system-architecture.md) | Deployment and runtime shape | Drafted at high level |
+| [Module boundaries](docs/architecture/module-boundaries.md) | Backend product areas | Drafted at high level |
+| [Domain model](docs/architecture/domain-model.md) | Concepts and relationships | Drafted; persistence model open |
+| [Data architecture](docs/architecture/data-architecture.md) | Storage and aggregation design | Drafted; detailed design open |
+| [Ingestion pipeline](docs/architecture/ingestion-pipeline.md) | Event delivery and processing | Drafted; limits open |
+| [Security architecture](docs/architecture/security-architecture.md) | Security requirements and boundaries | Drafted; threat review open |
+| [Deployment architecture](docs/architecture/deployment-architecture.md) | VPS deployment approach | Drafted; operations details open |
+| [Technology stack](docs/architecture/technology-stack.md) | Selected and candidate technologies | Drafted; compatibility verification pending |
+| [Decision records](docs/architecture/decisions/README.md) | ADR index and decision status | Drafted |
 
 ## Quality and planning
 
 | Document | Purpose | State |
 | --- | --- | --- |
-| [Testing strategy](quality/testing-strategy.md) | Agreed minimum verification | Drafted; detailed suite open |
-| [Acceptance criteria](quality/acceptance-criteria.md) | MVP outcome checks | Drafted; numeric criteria open |
-| [Performance targets](quality/performance-targets.md) | Measurable performance limits | Awaiting discovery |
-| [Implementation plan](planning/implementation-plan.md) | Ordered implementation work | Awaiting discovery completion |
-| [Milestones](planning/milestones.md) | Release checkpoints | Awaiting discovery completion |
-| [Backlog](planning/backlog.md) | Prioritized implementation items | Awaiting discovery completion |
-| [Development workflow](planning/development-workflow.md) | Branching, PR promotion, CI, and deployment flow | Approved workflow; implementation pending |
-| [Risks](planning/risks.md) | Known product and operational risks | Drafted |
+| [Testing strategy](docs/quality/testing-strategy.md) | Agreed minimum verification | Drafted; detailed suite open |
+| [Acceptance criteria](docs/quality/acceptance-criteria.md) | MVP outcome checks | Drafted; numeric criteria open |
+| [Performance targets](docs/quality/performance-targets.md) | Measurable performance limits | Open; numeric targets pending |
+| [Implementation plan](docs/planning/implementation-plan.md) | Ordered implementation work | Ready for implementation |
+| [Milestones](docs/planning/milestones.md) | Release checkpoints | Ready for implementation |
+| [Backlog](docs/planning/backlog.md) | Prioritized implementation items | Ready for implementation |
+| [Development workflow](docs/planning/development-workflow.md) | Branching, PR promotion, CI, and deployment flow | Approved; baseline CI added, application checks pending |
+| [Risks](docs/quality/risks.md) | Known product and operational risks | Drafted |
 
 ## Discovery state
 
 | Document | Purpose | State |
 | --- | --- | --- |
-| [Discovery progress](discovery/discovery-progress.md) | Completed and current discovery stages | Drafted |
-| [Decision log](discovery/decision-log.md) | Approved decisions captured so far | Drafted |
-| [Open questions](discovery/open-questions.md) | Remaining material decisions | Drafted |
-| [Assumptions](discovery/assumptions.md) | Working assumptions requiring validation | Drafted |
+| [Discovery progress](docs/discovery/discovery-progress.md) | Completed and current discovery stages | Drafted |
+| [Decision log](docs/discovery/decision-log.md) | Approved decisions captured so far | Drafted |
+| [Open questions](docs/discovery/open-questions.md) | Remaining material decisions | Drafted |
+| [Assumptions](docs/discovery/assumptions.md) | Working assumptions requiring validation | Drafted |
 
 Update this index as discovery fills in the remaining specifications. Empty placeholders are intentional and should be populated only when enough information is established.

@@ -1,6 +1,6 @@
 # Development and deployment workflow
 
-This workflow defines how Pulse changes move from implementation to production. It applies once the application repository and CI workflow are in place.
+This workflow defines how Pulse changes move from implementation to production. The initial repository CI workflow is in place and will grow as application source and test projects are added.
 
 ## Branches
 
@@ -16,20 +16,20 @@ Protect `preview`, but keep it less restrictive than `main` because it is the in
 
 - Require pull requests before merging.
 - Require conversation resolution before merging.
-- Require the applicable CI status checks once the CI workflow exists.
+- Require the `Validate repository` CI status check now; add the backend, frontend, unit-test, and integration-test checks as those projects are added.
 - Require one approval when an independent reviewer is available; otherwise add this requirement when the review process has a second collaborator.
 - Require the branch to be up to date before merging when that option is available.
 - Do not allow force pushes or branch deletion.
 - Do not require a production deployment to succeed before merging into `preview`.
 
-The first commit on `preview` should establish the branch baseline. After that, feature branches should be created from the latest `preview` commit.
+The first commit on `preview` establishes the branch baseline. The current baseline is commit `772fc88`, which contains the agent collaboration rules and planning brief. After that, feature branches should be created from the latest `preview` commit.
 
 ## Promotion flow
 
 1. Create a feature branch from the latest `preview`.
 2. Implement the change and add or update the relevant tests and documentation.
 3. Push the feature branch and open a pull request into `preview`.
-4. Review the pull request and wait for all required CI checks to pass. CI should at minimum build the backend and frontend, run unit and integration tests, and validate the relevant deployment artifacts once those workflows exist.
+4. Review the pull request and wait for all required CI checks to pass. The current CI validates repository files, Markdown links, and whitespace; it will be extended to build the backend and frontend, run unit and integration tests, and validate deployment artifacts.
 5. Merge the approved pull request into `preview`.
 6. Validate the integrated change using the preview environment. For the MVP, frontend review uses the Vercel preview deployment; there is no separate staging API, so preview frontend traffic uses the configured production API and production authentication controls.
 7. When the integrated change is acceptable, open a pull request from `preview` into `main`.
@@ -53,4 +53,4 @@ The first commit on `preview` should establish the branch baseline. After that, 
 
 ## Current repository state
 
-The repository currently contains the product, architecture, quality, and MVP planning documentation only. The `preview` branch has now been created in the working repository, but its protection rules and first distinct commit are still pending; application source and CI workflows also remain M1 — Foundation work. Confirm that `preview` is pushed to `origin` before opening shared pull requests. The deployment target remains the documented split deployment: ASP.NET Core and PostgreSQL via Docker Compose on the existing VPS, with the React/Vite frontend on Vercel.
+The repository currently contains the product, architecture, quality, MVP planning documentation, agent instructions, and the initial repository CI workflow. `preview` is pushed to `origin` with the documentation baseline; branch protection should be verified in GitHub, while application source and application-specific CI checks remain M1 — Foundation work. The deployment target remains the documented split deployment: ASP.NET Core and PostgreSQL via Docker Compose on the existing VPS, with the React/Vite frontend on Vercel.

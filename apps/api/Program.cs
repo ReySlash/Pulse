@@ -1,4 +1,5 @@
 using api.src.Data;
+using api.src.Health;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,7 +13,7 @@ builder.Services.AddOpenApi();
 // Add DbContext to the service container
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
-
+builder.Services.AddPulseHealthChecks();
 
 var app = builder.Build();
 
@@ -22,9 +23,14 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseAuthorization();
+
+app.MapPulseHealthChecks();
 
 app.MapControllers();
 

@@ -25,3 +25,5 @@ TestResults/
 
 # Postgres data directory
 data/
+.vercel
+.env*

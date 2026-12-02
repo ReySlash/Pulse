@@ -24,4 +24,4 @@ The initial delivery horizon is approximately 4–8 weeks; this is an aspiration
 
 ## Release readiness
 
-The detailed definition of done and measurable acceptance criteria remain open in [acceptance criteria](../quality/acceptance-criteria.md). The implementation milestones and branch-to-environment rules are established in [MVP milestones](../planning/milestones.md) and [development workflow](../planning/development-workflow.md); M1 deployment verification remains in progress.
+The detailed definition of done and measurable acceptance criteria remain open in [acceptance criteria](../quality/acceptance-criteria.md). The implementation milestones and branch-to-environment rules are established in [MVP milestones](../planning/milestones.md) and [development workflow](../planning/development-workflow.md); M1 deployment verification is complete and M2 is next.

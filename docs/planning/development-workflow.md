@@ -53,4 +53,4 @@ The first commit on `preview` establishes the branch baseline. The current basel
 
 ## Current repository state
 
-The repository currently contains the product, architecture, quality, MVP planning documentation, agent instructions, the React/Vite frontend, the ASP.NET Core API foundation, Docker Compose configuration, health checks, and repository/application CI. `preview` contains the merged M1 local foundation. The approved deployment topology is frontend-only Vercel previews from `preview`, and production frontend plus API deployment from `main`; the API and PostgreSQL run on the new VPS behind the old VPS Nginx ingress.
+The repository currently contains the product, architecture, quality, MVP planning documentation, agent instructions, the React/Vite frontend, the ASP.NET Core API foundation, Docker Compose configuration, health checks, and repository/application CI. M1 deployment is verified: `preview` produces frontend-only Vercel previews, `main` serves the production Vercel frontend and deploys the API/PostgreSQL stack to the new VPS behind the old VPS Nginx ingress. Branch-protection verification and the full operational runbook remain follow-up work.

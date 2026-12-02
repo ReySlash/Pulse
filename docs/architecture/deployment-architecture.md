@@ -53,4 +53,4 @@ For local Compose runs, the API receives its connection string from `ConnectionS
 
 ## Operational details still open
 
-VPS capacity, DNS records, proxy product, CORS and cookie configuration, container update and rollback flow, secret injection, firewall policy, PostgreSQL volume and maintenance, backup decision after MVP, migrations during deployment, resource monitoring, and restore objectives require discovery. The $0 target depends on existing infrastructure and applicable Vercel free-tier limits and is not independently verified.
+The deployment topology, VPS capacity baseline, DNS records, Nginx proxy, TLS certificates, private PostgreSQL exposure, and initial resource usage have been verified. Remaining operational work includes CORS and cookie configuration for authenticated API use, container update and rollback flow, secret rotation, OCI firewall policy documentation, PostgreSQL maintenance, the backup decision after MVP, migration execution during future releases, ongoing resource monitoring, restore objectives, and the full deployment runbook. The $0 target still depends on existing infrastructure and applicable Vercel free-tier limits.

@@ -4,6 +4,10 @@
 
 Deliver a production-usable private Pulse instance that monitors production applications through request and exception ingestion plus external health probes. Kinetiq is the first integration, but the product supports generic project registration.
 
+## Current position
+
+M1 is operationally complete. The production API and PostgreSQL run on the new VPS, the old VPS provides Nginx ingress and TLS, `main` serves the production Vercel frontend, and `preview` produces frontend-only Vercel deployments. The next implementation work is M2: secure owner identity, sessions, and project management.
+
 ## Implementation order
 
 ### 1. Repository and deployment foundation

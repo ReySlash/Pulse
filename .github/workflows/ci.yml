@@ -101,7 +101,10 @@ jobs:
           dotnet-version: 10.x
 
       - name: Restore dependencies
-        run: dotnet restore api.csproj
+        run: dotnet restore ../api.tests/api.tests.csproj
 
       - name: Build
         run: dotnet build api.csproj --no-restore --configuration Release
+
+      - name: Test identity security
+        run: dotnet test ../api.tests/api.tests.csproj --no-restore --configuration Release

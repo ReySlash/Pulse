@@ -31,6 +31,14 @@
 - Event timestamps use ISO 8601 UTC strings with a `Z` suffix.
 - Ingestion enforces a per-key rate limit and payload-size limit.
 
+## M2 authentication endpoints
+
+- `GET /api/auth/csrf` issues an antiforgery cookie and returns the request token. Browser clients send that token in the `X-CSRF-TOKEN` header for state-changing requests.
+- `POST /api/auth/sign-in` accepts an email and password, creates the secure owner session cookie on success, and returns a generic authentication failure for invalid credentials.
+- `POST /api/auth/sign-out` clears the owner session and requires both authentication and a valid antiforgery token.
+- Credentialed browser requests use the configured dashboard CORS origins. The application cookie is `HttpOnly`, `Secure`, `SameSite=Lax`, expires after eight hours of inactivity, and is rejected after seven days maximum age.
+- Sign-in failures use Identity account lockout plus an in-memory account/IP limiter. The limiter is scoped to one API process; a shared limiter would be required before running multiple API instances.
+
 ## Not yet specified
 
-Exact route names, request/response JSON schemas, error code catalog, authentication header, key prefix/format, pagination, analytical endpoint contracts, management API contracts, idempotency lifetime, API compatibility policy, and OpenAPI versioning remain open. Do not treat the example path as a final endpoint decision. The per-key rate is 60 requests per minute and the batch limit is 500 events or 1 MB.
+Exact telemetry request/response JSON schemas, error code catalog, ingestion authentication header, key prefix/format, pagination, analytical endpoint contracts, management API contracts, idempotency lifetime, API compatibility policy, and OpenAPI versioning remain open. The M2 authentication paths documented above are established implementation routes. The per-key telemetry rate is 60 requests per minute and the batch limit is 500 events or 1 MB.

@@ -10,6 +10,10 @@
 - Failed sign-ins are rate-limited by account and IP, with temporary lockouts after repeated failures.
 - Password recovery is performed manually through database or server administration in the MVP; no email reset flow is required.
 - Dashboard sessions use secure, HttpOnly, SameSite=Lax cookies with CSRF protection; session tokens are not exposed to browser JavaScript.
+- The current implementation uses an `__Host-PulseAuth` cookie with an eight-hour sliding lifetime and a seven-day absolute lifetime. The absolute lifetime is carried in a server-issued session claim and is not extended by sliding renewal.
+- Sign-in uses ASP.NET Core Identity account lockout after five failed attempts for 15 minutes, plus an in-memory five-failure/15-minute limiter keyed independently by normalized account email and remote IP. The limiter is per API process and is not a substitute for a shared limiter in a multi-instance deployment.
+- Breached-password screening uses the Have I Been Pwned Pwned Passwords k-anonymity range API. Pulse sends only the first five characters of a SHA-1 password hash and fails closed if screening is unavailable; plaintext passwords and complete hashes are never transmitted.
+- The owner is provisioned idempotently at API startup only when both `OwnerProvisioning:Email` and `OwnerProvisioning:Password` are supplied through protected environment configuration. Existing accounts are never overwritten, and public registration is not exposed.
 - Because the dashboard is hosted separately on Vercel, the implementation must define an explicit trusted origin, CORS policy, and cookie configuration for `pulse.reyslash.com` calling `pulse-api.reyslash.com`.
 - The API MUST allow credentialed browser requests only from `https://pulse.reyslash.com`; all other origins are rejected.
 - Only preview origins generated for the Pulse Vercel project are allowed to call the production API. Preview requests remain subject to authentication, CSRF protection, and all API authorization rules; Pulse previews can reach the production API surface.
@@ -26,7 +30,7 @@
 
 ## Threats requiring design
 
-The implementation must define password hashing/session security, CSRF protections if cookie sessions are used, rate-limit enforcement, secret generation and verification, URL parsing and DNS rebinding protections for probes, redirect policy, stack trace/message size limits, XSS-safe rendering, and access checks for all project data. The current public-HTTPS-only URL rule needs robust protection against resolving to private addresses.
+The remaining implementation work must define secret generation and verification, URL parsing and DNS rebinding protections for probes, redirect policy, stack trace/message size limits, XSS-safe rendering, and access checks for all project data. Password hashing, session security, CSRF configuration, sign-in lockout/rate limiting, and owner provisioning are implemented for the current M2 slice. The current public-HTTPS-only URL rule still needs robust protection against resolving to private addresses.
 
 The approved probe behavior is to resolve each hostname per probe, reject private or reserved results, connect only to the validated public IP, and retain TLS hostname verification.
 

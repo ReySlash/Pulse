@@ -20,8 +20,9 @@ M1 is operationally complete. The production API and PostgreSQL run on the new V
 
 ### 2. Identity, sessions, and project management
 
-- Provision the single owner account with ASP.NET Core Identity.
-- Implement password policy, breached-password screening, cookie sessions, CSRF, lockout, and manual recovery procedures.
+- [x] Provision the single owner account with ASP.NET Core Identity through protected startup configuration.
+- [x] Implement password policy, breached-password screening, cookie sessions, CSRF, sign-in lockout, and account/IP limiting.
+- [ ] Document and validate the manual database/server-admin password recovery procedure during the deployment runbook work.
 - Implement generic project registration, editable name/slug/health URL, archive lifecycle, and read-only archived access.
 - Generate, display once, hash, revoke, and replace production ingestion keys.
 

@@ -28,6 +28,9 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
       ReverseProxy__TerminatesTls: "true"
+      OwnerProvisioning__Email: ${PULSE_OWNER_EMAIL:-}
+      OwnerProvisioning__Password: ${PULSE_OWNER_PASSWORD:-}
+      Cors__AllowedOrigins__0: ${PULSE_DASHBOARD_ORIGIN:-https://pulse.reyslash.com}
       ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
     ports:
       - "${PULSE_API_BIND_IP:-127.0.0.1}:${PULSE_API_PORT:-8080}:8080"

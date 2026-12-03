@@ -3,6 +3,10 @@
 | ID | Requirement | Priority | Target | State |
 | --- | --- | --- | --- | --- |
 | AUTH-001 | Pulse MUST provide a local email/password sign-in for one owner account provisioned during setup; public sign-up is disabled. | MUST | MVP | Approved |
+| AUTH-004 | Pulse MUST issue an antiforgery token through `GET /api/auth/csrf` and require the token in the `X-CSRF-TOKEN` header for state-changing dashboard authentication requests. | MUST | MVP | Implemented |
+| AUTH-005 | Pulse MUST protect sign-in with account lockout after five failed attempts for 15 minutes and an additional five-failure/15-minute in-memory limiter keyed by account and remote IP. | MUST | MVP | Implemented; single-process scope |
+| AUTH-006 | Pulse MUST issue an `HttpOnly`, `Secure`, `SameSite=Lax` owner session cookie with eight hours of sliding inactivity expiry and a seven-day absolute expiry. | MUST | MVP | Implemented |
+| AUTH-007 | Pulse MUST provision the owner idempotently from protected startup configuration, must not overwrite an existing owner, and must fail if provisioning credentials are incomplete or invalid. | MUST | MVP | Implemented |
 | AUTH-003 | The owner password MUST contain at least 12 characters and MUST be checked against a breached-password policy; composition rules are not required. | MUST | MVP | Approved |
 | PRJ-001 | Pulse MUST provide generic project registration requiring a display name, unique lowercase slug, and public HTTPS production health URL; Kinetiq is registered first, and each health URL can be edited without losing history. | MUST | MVP | Approved |
 | PRJ-002 | Pulse MUST allow a project slug to change while preserving the project’s internal identity and telemetry history. | MUST | MVP | Approved |

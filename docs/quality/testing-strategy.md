@@ -22,4 +22,4 @@
 - Session cookies have the required secure attributes, sliding inactivity expiry, and seven-day absolute expiry.
 - Each supported exception redaction category has unit coverage, and integration tests verify that redacted values never reach stored telemetry.
 
-Test frameworks, Testcontainers usage, SDK test strategy, browser automation tool, load/security tests, the exact CI implementation, and coverage targets remain open. Regardless of tooling, the required pull-request gates must build the backend and frontend and run the applicable unit and integration tests before promotion from `preview` to `main`.
+The M2 HTTP identity suite uses `Testcontainers.PostgreSql` 4.16.0 so the Identity store and migrations run against the production database engine. Its transitive `SSH.NET` dependency resolves to 2026.0.0, avoiding the previously reported vulnerable 2024.2.0 package. Browser automation, load/security tests, the exact CI implementation, and coverage targets remain open. Regardless of tooling, the required pull-request gates must build the backend and frontend and run the applicable unit and integration tests before promotion from `preview` to `main`.

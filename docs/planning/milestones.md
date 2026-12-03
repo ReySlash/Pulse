@@ -3,7 +3,7 @@
 | Milestone | Status | Outcome | Depends on | Exit criteria |
 | --- | --- | --- | --- | --- |
 | M1 — Foundation | Complete with administrative follow-up | Local and deployed application skeleton | None | The local application foundation, health checks, Compose setup, application CI, production API/PostgreSQL deployment, centralized Nginx/TLS route, production Vercel frontend, and frontend-only Vercel preview are verified. Confirm GitHub branch-protection settings as a repository-administration follow-up. |
-| M2 — Secure owner and projects | Next | Owner can sign in and manage monitored projects | M1 | Owner authentication, CSRF, sessions, project registration, archive flow, health URL editing, and key lifecycle work. |
+| M2 — Secure owner and projects | In progress | Owner can sign in and recover access securely before project management | M1 | Owner authentication, CSRF, sessions, password recovery, API security tests, project registration, archive flow, health URL editing, and key lifecycle work. |
 | M3 — Telemetry path | Not started | Kinetiq can deliver trusted request and exception events | M2 | Valid events are stored, invalid batches are rejected, duplicates are safe, redaction is verified, and Kinetiq remains unaffected by Pulse outages. |
 | M4 — Monitoring and analytics | Not started | Pulse derives trusted availability and performance data | M3 | Probes, incidents, monitoring gaps, aggregates, p95, error rate, fingerprints, and retention work against test scenarios. |
 | M5 — Dashboard workflow | Not started | Owner can perform the daily operational review | M4 | Global overview, project details, loading/error/stale states, ranges, refresh, exceptions, and archived history are usable. |

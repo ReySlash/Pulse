@@ -47,9 +47,9 @@ This documentation records the product and technical discovery for Pulse. Decisi
 | [Testing strategy](docs/quality/testing-strategy.md) | Agreed minimum verification | Drafted; detailed suite open |
 | [Acceptance criteria](docs/quality/acceptance-criteria.md) | MVP outcome checks | Drafted; numeric criteria open |
 | [Performance targets](docs/quality/performance-targets.md) | Measurable performance limits | Open; numeric targets pending |
-| [Implementation plan](docs/planning/implementation-plan.md) | Ordered implementation work | M1 complete; M2 next |
+| [Implementation plan](docs/planning/implementation-plan.md) | Ordered implementation work | M1 complete; M2 identity operations complete, projects next |
 | [Milestones](docs/planning/milestones.md) | Release checkpoints | M1 complete; M2 active |
-| [Backlog](docs/planning/backlog.md) | Prioritized implementation items | M2 next product milestone |
+| [Backlog](docs/planning/backlog.md) | Prioritized implementation items | M2 active; project management next |
 | [Development workflow](docs/planning/development-workflow.md) | Branching, PR promotion, CI, and deployment flow | Approved; repository and application checks present |
 | [Risks](docs/quality/risks.md) | Known product and operational risks | Drafted |
 

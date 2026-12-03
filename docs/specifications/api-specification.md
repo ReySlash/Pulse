@@ -36,7 +36,7 @@
 - `GET /api/auth/csrf` issues an antiforgery cookie and returns the request token. Browser clients send that token in the `X-CSRF-TOKEN` header for state-changing requests.
 - `POST /api/auth/sign-in` accepts an email and password, creates the secure owner session cookie on success, and returns a generic authentication failure for invalid credentials.
 - `POST /api/auth/sign-out` clears the owner session and requires both authentication and a valid antiforgery token.
-- Credentialed browser requests use the configured dashboard CORS origins. The application cookie is `HttpOnly`, `Secure`, `SameSite=Lax`, expires after eight hours of inactivity, and is rejected after seven days maximum age.
+- Credentialed browser requests use the exact configured dashboard and approved preview CORS origins. The application cookie is `HttpOnly`, `Secure`, `SameSite=Lax`, expires after eight hours of inactivity, and is rejected after seven days maximum age.
 - Sign-in failures use Identity account lockout plus an in-memory account/IP limiter. The limiter is scoped to one API process; a shared limiter would be required before running multiple API instances.
 
 ## Not yet specified

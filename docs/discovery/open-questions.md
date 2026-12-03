@@ -10,7 +10,6 @@ These decisions remain necessary for complete implementation specifications. The
 
 ## Identity and projects
 
-- Password policy, password hashing, session model/lifetime, recovery, sign-in rate limits, and whether MFA should follow MVP.
 - Password length, breached-password screening, session lifetime, failed-sign-in protection, recovery, MVP password hashing, and browser session transport are resolved; MFA follow-up and any Argon2id migration remain deferred.
 - Exact project/environment terminology and whether production key is the only key initially.
 - Whether and how permanently deleting an archived project is supported.
@@ -44,10 +43,10 @@ These decisions remain necessary for complete implementation specifications. The
 
 ## API and application design
 
-- Final endpoint paths, auth header, management/query endpoint contracts, pagination, filters, and OpenAPI conventions.
+- Management/query endpoint contracts, pagination, filters, and OpenAPI conventions remain open. The M2 authentication paths are `GET /api/auth/csrf`, `POST /api/auth/sign-in`, and `POST /api/auth/sign-out`.
 - API compatibility policy and deprecation behavior.
 - Controllers versus Minimal APIs and compile-time module boundaries.
-- Rate limiting implementation and behavior for 429 responses.
+- Ingestion rate limiting implementation and behavior for 429 responses; sign-in account/IP limiting and 429 behavior are defined for M2, with the current limiter scoped to one API process.
 
 ## Operations and quality
 

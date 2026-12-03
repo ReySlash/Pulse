@@ -3,6 +3,11 @@
 These criteria reflect agreed behavior; numeric targets beyond those explicitly selected remain open.
 
 - The owner can sign in to a provisioned account; public sign-up is unavailable.
+- The owner account can be provisioned idempotently from protected startup configuration without overwriting an existing account.
+- Sign-in rejects state-changing requests without a valid antiforgery cookie/header pair and returns generic failures for invalid credentials.
+- Five failed sign-in attempts trigger a 15-minute account lockout and account/IP limiting returns HTTP 429 with `Retry-After` when the limit is reached.
+- Successful sign-in uses a secure `HttpOnly`, `SameSite=Lax` cookie, expires after eight hours of inactivity, and cannot remain valid beyond seven days.
+- Password provisioning rejects passwords found by breached-password screening and fails closed when the screening service is unavailable.
 - Kinetiq production can send request and exception events through the NestJS package without synchronously waiting on Pulse.
 - A valid batch returns accepted and duplicate counts. Any invalid event rejects the whole batch with validation details.
 - Duplicate event IDs do not inflate request counts or exception counts.

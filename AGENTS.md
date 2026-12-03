@@ -64,6 +64,7 @@ approved feature branch -> preview -> main -> production deployment
 - Update affected documentation when implementation changes product behavior, architecture, security, data handling, operations, or the deployment workflow.
 - Record material approved decisions in the relevant decision log or specification.
 - Keep documentation consistent with the current repository state. Mark proposed, pending, and verified details clearly.
+- Before every commit, review the affected documentation and update it when the implementation, tests, security behavior, operations, or workflow has changed; do not commit implementation changes while the corresponding documentation is stale.
 
 ## Safety and irreversible actions
 

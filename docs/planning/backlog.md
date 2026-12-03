@@ -7,7 +7,7 @@ Priority levels: P0 is required for the MVP path, P1 supports the MVP, and P2 is
 - M1: Verify protected `main`/`preview` pull-request flow and extend the initial CI workflow with backend/frontend builds and tests. Repository validation, frontend lint/build, and backend restore/build jobs are implemented; branch-protection settings remain an administrative follow-up.
 - M1: Create .NET 10 backend, React/Vite frontend, PostgreSQL, EF Core, Docker Compose, configuration, migrations, health checks, and local run workflow. Completed.
 - M1: Deploy the `main` API and PostgreSQL stack to the new VPS behind the old VPS Nginx reverse proxy, deploy the `main` frontend to Vercel at the approved production domain, and verify frontend-only Vercel previews from `preview`. Completed.
-- M2: Implement owner provisioning, ASP.NET Core Identity password hashing, 12-character password policy, breached-password screening, sessions, lockout, and CSRF. Implemented in `m2-identity-owner-provisioning`; manual recovery runbook validation remains.
+- M2: Implement owner provisioning, ASP.NET Core Identity password hashing, 12-character password policy, breached-password screening, sessions, lockout, CSRF, server-side password recovery, and API-level security tests. Implemented in `m2-identity-owner-provisioning` plus the identity operations work; deployed recovery validation remains an operator check.
 - M2: Implement project registration with display name, lowercase mutable slug, public HTTPS health URL, archive lifecycle, and read-only archived history.
 - M2: Implement production ingestion key generation, one-time display, keyed hashing, revocation, and replacement.
 - M3: Implement `POST /api/v1/telemetry/events` and its shared JSON envelope, validation, authentication, errors, limits, deduplication, timestamps, and response counts/request ID.
@@ -23,7 +23,7 @@ Priority levels: P0 is required for the MVP path, P1 supports the MVP, and P2 is
 
 ## P1 — useful during MVP implementation
 
-- Add Testcontainers-based PostgreSQL integration test fixtures.
+- Add Testcontainers-based PostgreSQL integration test fixtures. Completed for M2 identity API tests.
 - Add a lightweight load check for the ingestion endpoint and dashboard queries.
 - Add structured Pulse application logs and operational diagnostics without sending Pulse self-telemetry.
 - Add a documented manual data inspection and recovery procedure.

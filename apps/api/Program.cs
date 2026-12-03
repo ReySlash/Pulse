@@ -6,6 +6,12 @@ using Microsoft.EntityFrameworkCore;
 using System.Net.Http.Headers;
 using System.Security.Claims;
 
+if (args.FirstOrDefault()?.Equals("recover-owner", StringComparison.OrdinalIgnoreCase) == true)
+{
+    Environment.ExitCode = await OwnerRecoveryCommand.RunAsync(args);
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -62,6 +68,7 @@ builder.Services
     .AddIdentityCookies();
 
 builder.Services.AddAuthorization();
+builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 
 builder.Services.AddAntiforgery(options =>
 {
@@ -76,6 +83,8 @@ builder.Services.AddAntiforgery(options =>
 var dashboardOrigins = builder.Configuration
     .GetSection("Cors:AllowedOrigins")
     .Get<string[]>()
+    ?.Where(origin => !string.IsNullOrWhiteSpace(origin))
+    .ToArray()
     ?? ["https://pulse.reyslash.com"];
 
 builder.Services.AddCors(options =>
@@ -105,7 +114,8 @@ builder.Services.ConfigureApplicationCookie(options =>
         {
             identity.AddClaim(new System.Security.Claims.Claim(
                 "pulse_session_issued_at",
-                DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString()));
+                context.HttpContext.RequestServices.GetRequiredService<TimeProvider>()
+                    .GetUtcNow().ToUnixTimeSeconds().ToString()));
         }
 
         return Task.CompletedTask;
@@ -113,8 +123,9 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Events.OnValidatePrincipal = context =>
     {
         var issuedAt = context.Principal?.FindFirstValue("pulse_session_issued_at");
+        var now = context.HttpContext.RequestServices.GetRequiredService<TimeProvider>().GetUtcNow();
         if (!long.TryParse(issuedAt, out var issuedAtSeconds) ||
-            DateTimeOffset.UtcNow - DateTimeOffset.FromUnixTimeSeconds(issuedAtSeconds) > TimeSpan.FromDays(7))
+            now - DateTimeOffset.FromUnixTimeSeconds(issuedAtSeconds) > TimeSpan.FromDays(7))
         {
             context.RejectPrincipal();
         }
@@ -147,3 +158,7 @@ app.MapPulseHealthChecks();
 app.MapControllers();
 
 app.Run();
+
+public partial class Program
+{
+}

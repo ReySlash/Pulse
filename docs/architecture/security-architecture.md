@@ -9,6 +9,7 @@
 - Dashboard sessions expire after 8 hours of inactivity and after an absolute maximum of 7 days.
 - Failed sign-ins are rate-limited by account and IP, with temporary lockouts after repeated failures.
 - Password recovery is performed manually through database or server administration in the MVP; no email reset flow is required.
+- Manual recovery uses a one-shot server-side Identity command inside the API environment. The command reads the replacement password from a hidden prompt, applies the normal Identity validators, clears lockout state, rotates the security stamp, and emits only redacted status.
 - Dashboard sessions use secure, HttpOnly, SameSite=Lax cookies with CSRF protection; session tokens are not exposed to browser JavaScript.
 - The current implementation uses an `__Host-PulseAuth` cookie with an eight-hour sliding lifetime and a seven-day absolute lifetime. The absolute lifetime is carried in a server-issued session claim and is not extended by sliding renewal.
 - Sign-in uses ASP.NET Core Identity account lockout after five failed attempts for 15 minutes, plus an in-memory five-failure/15-minute limiter keyed independently by normalized account email and remote IP. The limiter is per API process and is not a substitute for a shared limiter in a multi-instance deployment.
@@ -16,7 +17,7 @@
 - The owner is provisioned idempotently at API startup only when both `OwnerProvisioning:Email` and `OwnerProvisioning:Password` are supplied through protected environment configuration. Existing accounts are never overwritten, and public registration is not exposed.
 - Because the dashboard is hosted separately on Vercel, the implementation must define an explicit trusted origin, CORS policy, and cookie configuration for `pulse.reyslash.com` calling `pulse-api.reyslash.com`.
 - The API MUST allow credentialed browser requests only from `https://pulse.reyslash.com`; all other origins are rejected.
-- Only preview origins generated for the Pulse Vercel project are allowed to call the production API. Preview requests remain subject to authentication, CSRF protection, and all API authorization rules; Pulse previews can reach the production API surface.
+- Only explicitly configured preview origins generated for the Pulse Vercel project are allowed to call the production API. Preview requests remain subject to authentication, CSRF protection, and all API authorization rules; wildcard origins are not allowed.
 - CSRF protection uses ASP.NET Core’s antiforgery cookie/header flow, with the cross-origin bootstrap configured for the approved dashboard and API origins.
 - HTTPS is terminated at a reverse proxy with automatic certificate renewal.
 - Ingestion keys are shown once, stored as keyed hashes, and can be revoked/replaced.

@@ -25,5 +25,6 @@ This documentation records Pulse product discovery, technical specifications, ar
 ## Module review artifacts
 
 - [Projects module failure modes](modules/Projects/failure-modes.md)
+- [Projects module mutation analysis](modules/Projects/mutation-analysis.md)
 
 The roadmap is ready for MVP implementation. Empty placeholders remain for performance targets and any future documents that require additional evidence.

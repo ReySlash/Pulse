@@ -31,10 +31,9 @@ Modules/{ModuleName}/
     Persistence/
       Models/
       Configurations/
-      {ModuleName}ModuleConfiguration.cs
+    {ModuleName}ModuleServiceCollectionExtensions.cs
   Presentation/
-    Controllers/
-    Contracts/
+    {ModuleName}Controller.cs
 ```
 
 Modules may depend inward on their own Domain and Application layers. Domain code must not depend on EF Core, ASP.NET Core, HTTP contracts, or database models. The shared `PulseDbContext` is a composition boundary in `Infrastructure/Persistence`; each module contributes its own EF configurations through module registration.
@@ -49,3 +48,4 @@ Keep boundaries proportionate to a single deployable backend and do not add gene
 - Domain value objects use their business name without `Model` or `Entity`, such as `ProjectSlug` and `HealthUrl`.
 - Application commands, queries, handlers, and API contracts use explicit suffixes such as `CreateProjectCommand`, `GetProjectQuery`, `CreateProjectCommandHandler`, and `CreateProjectRequest`.
 - Domain entities own business behavior. Persistence models contain database shape and navigation properties. Mapping between them is explicit and module-owned.
+- Projects currently uses `ProjectsModuleServiceCollectionExtensions.cs` and places `ProjectsController.cs` directly under its `Presentation` layer. Future modules should follow the same module-owned registration and presentation boundary unless a later decision establishes a different convention.

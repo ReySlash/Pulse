@@ -127,7 +127,7 @@ Decisions below were selected by the user during discovery. Recommendations not 
 | DEC-121 | Store credential replacement as immutable history: insert a new credential, revoke the previous row once, and retain an optional replacement reference. | Approved |
 | DEC-122 | Update `Project.UpdatedAt` on every mutable project change; keep credential creation immutable and record one-way revocation timestamps. | Approved |
 | DEC-123 | Allow one active production credential per project and retain revoked credentials for auditability and future history references. | Approved |
-| DEC-124 | Implement the first project-domain milestone as persistence, domain validation, EF Core configuration, migration, and tests; defer authenticated management endpoints. | Approved |
+| DEC-124 | Initial project-domain milestone was scoped to persistence, domain validation, EF Core configuration, migration, and tests; authenticated management endpoints were initially deferred. | Superseded by DEC-129 |
 | DEC-125 | Organize the ASP.NET Core backend as a modular monolith with product modules under `Modules/{ModuleName}` and Domain, Application, Infrastructure, and Presentation layers owned by each module. | Approved |
 | DEC-126 | Keep domain entities separate from database row models. Use `{Name}Entity` for domain entities, `{Name}Model` for persistence models, and `{Name}ModelConfiguration` for EF Core mappings. | Approved |
 | DEC-127 | Keep shared `PulseDbContext` composition in infrastructure persistence; modules contribute their own persistence configurations and do not depend on one global models folder. | Approved |

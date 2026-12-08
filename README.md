@@ -30,7 +30,7 @@ This documentation records the product and technical discovery for Pulse. Decisi
 | Document | Purpose | State |
 | --- | --- | --- |
 | [System architecture](docs/architecture/system-architecture.md) | Deployment and runtime shape | Drafted at high level |
-| [Monorepo structure](docs/architecture/monorepo-structure.md) | Application and dependency boundaries | Foundation implemented; product modules pending |
+| [Monorepo structure](docs/architecture/monorepo-structure.md) | Application and dependency boundaries | Foundation and Projects module implemented; remaining product modules pending |
 | [Module boundaries](docs/architecture/module-boundaries.md) | Backend product areas | Drafted at high level |
 | [Domain model](docs/architecture/domain-model.md) | Concepts and relationships | Drafted; persistence model open |
 | [Data architecture](docs/architecture/data-architecture.md) | Storage and aggregation design | Drafted; detailed design open |
@@ -48,9 +48,9 @@ This documentation records the product and technical discovery for Pulse. Decisi
 | [Mutation testing](docs/quality/mutation-testing.md) | Local contract-first mutation review workflow | Implemented for Projects; baseline-only |
 | [Acceptance criteria](docs/quality/acceptance-criteria.md) | MVP outcome checks | Drafted; numeric criteria open |
 | [Performance targets](docs/quality/performance-targets.md) | Measurable performance limits | Open; numeric targets pending |
-| [Implementation plan](docs/planning/implementation-plan.md) | Ordered implementation work | M1 complete; M2 identity operations complete, projects next |
-| [Milestones](docs/planning/milestones.md) | Release checkpoints | M1 complete; M2 active |
-| [Backlog](docs/planning/backlog.md) | Prioritized implementation items | M2 active; project management next |
+| [Implementation plan](docs/planning/implementation-plan.md) | Ordered implementation work | M1 complete; M2 identity and Projects management implemented, M3 next |
+| [Milestones](docs/planning/milestones.md) | Release checkpoints | M1 complete; M2 Projects slice implemented, remaining M2 work active |
+| [Backlog](docs/planning/backlog.md) | Prioritized implementation items | M2 project management implemented; dashboard navigation and M3 telemetry remain |
 | [Development workflow](docs/planning/development-workflow.md) | Branching, PR promotion, CI, and deployment flow | Approved; repository and application checks present |
 | [Risks](docs/quality/risks.md) | Known product and operational risks | Drafted |
 

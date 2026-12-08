@@ -23,13 +23,14 @@ The web application owns its `package.json`, `pnpm-lock.yaml`, and Node.js depen
 
 ```text
 apps/api/src/
+  Auth/
+  Identity/
   Modules/
     Projects/
       Domain/
       Application/
       Infrastructure/
       Presentation/
-    Identity/
     Ingestion/
     Availability/
     Analytics/
@@ -43,3 +44,5 @@ apps/api/src/
 Product modules own their domain entities and persistence models. Shared infrastructure owns only cross-module composition and technical concerns. The API must not use a global `Models` folder for domain entities or database models; each module places those types in its own layer.
 
 The CI workflow must keep an always-running aggregate check for branch protection. Component-specific jobs may be conditional, but the required aggregate check must report a result for every pull request so a skipped path-specific job does not leave a required check pending.
+
+Identity and authentication are currently shared API areas at `apps/api/src/Auth` and `apps/api/src/Identity`. Projects is the first product module under `Modules`; Ingestion, Availability, Analytics, and Retention remain planned modules.

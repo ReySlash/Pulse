@@ -6,7 +6,7 @@ Deliver a production-usable private Pulse instance that monitors production appl
 
 ## Current position
 
-M1 is operationally complete. The production API and PostgreSQL run on the new VPS, the old VPS provides Nginx ingress and TLS, `main` serves the production Vercel frontend, and `preview` produces frontend-only Vercel deployments. The next implementation work is M2: secure owner identity, sessions, and project management.
+M1 is operationally complete. The production API and PostgreSQL run on the new VPS, the old VPS provides Nginx ingress and TLS, `main` serves the production Vercel frontend, and `preview` produces frontend-only Vercel deployments. The identity and Projects management slice of M2 is implemented and verified. The next implementation work is M3: telemetry ingestion and the TypeScript integration.
 
 ## Implementation order
 
@@ -65,4 +65,4 @@ Resolve remaining open questions only when the relevant milestone reaches that d
 
 ## Backend architecture rule
 
-The API follows the approved modular-monolith structure in [module boundaries](../architecture/module-boundaries.md). The initial project persistence slice has been refactored into the Projects module: business behavior is in `Domain/Entities/*Entity`, EF row shapes are in `Infrastructure/Persistence/Models/*Model`, mappings are in `*ModelConfiguration`, and the shared context is in infrastructure persistence. Migration metadata was regenerated after the namespace and model moves, and the PostgreSQL integration suite passes.
+The API follows the approved modular-monolith structure in [module boundaries](../architecture/module-boundaries.md). The initial project persistence and management slice is implemented in the Projects module: business behavior is in `Domain/Entities/*Entity`, invariants are in `Domain/ValueObjects`, EF row shapes are in `Infrastructure/Persistence/Models/*Model`, mappings are explicit in module-owned persistence adapters, and the shared context is in infrastructure persistence. Application commands and queries are separated into their respective folders and handlers. Migration metadata was regenerated after the namespace and model moves, and the backend test suite passes.

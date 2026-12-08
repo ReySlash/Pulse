@@ -4,13 +4,13 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
-using api.src.Data;
+using api.src.Infrastructure.Persistence;
 
 #nullable disable
 
 namespace api.Migrations
 {
-    [DbContext(typeof(AppDbContext))]
+        [DbContext(typeof(PulseDbContext))]
     [Migration("20261201160010_InitialMigration")]
     partial class InitialMigration
     {

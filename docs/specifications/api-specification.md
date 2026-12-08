@@ -39,6 +39,26 @@
 - Credentialed browser requests use the exact configured dashboard and approved preview CORS origins. The application cookie is `HttpOnly`, `Secure`, `SameSite=Lax`, expires after eight hours of inactivity, and is rejected after seven days maximum age.
 - Sign-in failures use Identity account lockout plus an in-memory account/IP limiter. The limiter is scoped to one API process; a shared limiter would be required before running multiple API instances.
 
+## Projects management endpoints
+
+Project management endpoints require the authenticated owner session and the normal antiforgery header for state-changing requests. They are implemented in the Projects module presentation layer and delegate to application commands and queries.
+
+- `GET /api/projects?includeArchived=true|false` lists projects for the owner.
+- `GET /api/projects/{projectId}` returns one project or `404`.
+- `POST /api/projects` creates a project from `displayName`, `slug`, and `productionHealthUrl`; duplicate slugs return `409`.
+- `PATCH /api/projects/{projectId}` updates any supplied project fields and preserves the UUID; invalid fields return `400`.
+- Project updates reject explicit null values and PATCH requests with no effective mutable fields with `400`.
+- `POST /api/projects/{projectId}/archive` archives a project while preserving history.
+- `POST /api/projects/{projectId}/restore` restores an archived project.
+- Repeated archive and restore requests are idempotent successful no-ops and do not change `UpdatedAt`.
+- `POST /api/projects/{projectId}/credentials` creates a production credential and returns the generated secret once in the response. The secret is never returned by read or revoke operations.
+- `POST /api/projects/{projectId}/credentials/{credentialId}/revoke` revokes a credential.
+- `POST /api/projects/{projectId}/credentials/{credentialId}/replace` creates a replacement, revokes the old credential, and returns the new secret once.
+- Existing credentials may be revoked after project archival; new issuance and replacement are rejected for archived projects.
+- Concurrent duplicate slug and active-production-credential writes return `409 Conflict` while database uniqueness remains authoritative.
+
+Credential generation requires the protected `IngestionCredentials:HmacKeyBase64` configuration value. The generated key uses the approved `pulse_` format; only its key prefix and keyed hash are persisted.
+
 ## Not yet specified
 
-Exact telemetry request/response JSON schemas, error code catalog, ingestion authentication header, key prefix/format, pagination, analytical endpoint contracts, management API contracts, idempotency lifetime, API compatibility policy, and OpenAPI versioning remain open. The M2 authentication paths documented above are established implementation routes. The per-key telemetry rate is 60 requests per minute and the batch limit is 500 events or 1 MB.
+Exact telemetry request/response JSON schemas, error code catalog, ingestion authentication header, key prefix/format, pagination, analytical endpoint contracts, management error envelopes, idempotency lifetime, API compatibility policy, and OpenAPI versioning remain open. The M2 authentication and Projects management paths documented above are established implementation routes. The per-key telemetry rate is 60 requests per minute and the batch limit is 500 events or 1 MB.

@@ -36,6 +36,7 @@ public sealed class IdentityApiFixture : IAsyncLifetime
             builder.UseSetting("OwnerProvisioning:Email", string.Empty);
             builder.UseSetting("OwnerProvisioning:Password", string.Empty);
             builder.UseSetting("ReverseProxy:TerminatesTls", "true");
+            builder.UseSetting("IngestionCredentials:HmacKeyBase64", Convert.ToBase64String(new byte[32]));
             builder.UseSetting("Cors:AllowedOrigins:0", "https://pulse.reyslash.com");
             builder.UseSetting("Cors:AllowedOrigins:1", PreviewOrigin);
             builder.ConfigureServices(services =>
@@ -44,7 +45,7 @@ public sealed class IdentityApiFixture : IAsyncLifetime
                 services.AddSingleton<TimeProvider>(Clock);
                 using var provider = services.BuildServiceProvider();
                 using var scope = provider.CreateScope();
-                var db = scope.ServiceProvider.GetRequiredService<api.src.Data.AppDbContext>();
+                var db = scope.ServiceProvider.GetRequiredService<api.src.Infrastructure.Persistence.PulseDbContext>();
                 db.Database.Migrate();
 
                 if (db.Users.Any())
@@ -104,7 +105,7 @@ public sealed class IdentityApiFixture : IAsyncLifetime
         limiter.Reset("owner@example.com", null);
         limiter.Reset("unknown@example.com", null);
 
-        var db = scope.ServiceProvider.GetRequiredService<api.src.Data.AppDbContext>();
+        var db = scope.ServiceProvider.GetRequiredService<api.src.Infrastructure.Persistence.PulseDbContext>();
         var owner = db.Users.Single(user => user.Email == "owner@example.com");
         owner.AccessFailedCount = 0;
         owner.LockoutEnd = null;

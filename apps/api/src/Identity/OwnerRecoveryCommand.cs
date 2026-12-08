@@ -1,4 +1,4 @@
-using api.src.Data;
+using api.src.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,15 +10,15 @@ public static class OwnerRecoveryCommand
 {
     public static async Task<int> RunAsync(string[] args)
     {
-        var email = ReadOption(args, "--email");
+        string? email = ReadOption(args, "--email");
         if (string.IsNullOrWhiteSpace(email))
         {
             Console.Error.WriteLine("Usage: recover-owner --email <owner-email>");
             return 2;
         }
 
-        var builder = Host.CreateApplicationBuilder(args);
-        builder.Services.AddDbContext<AppDbContext>(options =>
+        HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
+        builder.Services.AddDbContext<PulseDbContext>(options =>
             options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
         builder.Services.AddHttpClient("PwnedPasswords", client =>
         {
@@ -37,12 +37,12 @@ public static class OwnerRecoveryCommand
             options.Lockout.AllowedForNewUsers = true;
             options.Lockout.MaxFailedAccessAttempts = 5;
             options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
-        }).AddEntityFrameworkStores<AppDbContext>();
+        }).AddEntityFrameworkStores<PulseDbContext>();
 
-        using var host = builder.Build();
-        await using var scope = host.Services.CreateAsyncScope();
-        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-        var user = await userManager.FindByEmailAsync(email.Trim());
+        using IHost host = builder.Build();
+        await using AsyncServiceScope scope = host.Services.CreateAsyncScope();
+        UserManager<ApplicationUser> userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        ApplicationUser? user = await userManager.FindByEmailAsync(email.Trim());
 
         if (user is null)
         {
@@ -50,8 +50,8 @@ public static class OwnerRecoveryCommand
             return 1;
         }
 
-        var password = ReadHidden("New owner password: ");
-        var confirmation = ReadHidden("Confirm new owner password: ");
+        string password = ReadHidden("New owner password: ");
+        string confirmation = ReadHidden("Confirm new owner password: ");
         Console.WriteLine();
 
         if (!string.Equals(password, confirmation, StringComparison.Ordinal))
@@ -60,8 +60,8 @@ public static class OwnerRecoveryCommand
             return 1;
         }
 
-        var token = await userManager.GeneratePasswordResetTokenAsync(user);
-        var result = await userManager.ResetPasswordAsync(user, token, password);
+        string token = await userManager.GeneratePasswordResetTokenAsync(user);
+        IdentityResult result = await userManager.ResetPasswordAsync(user, token, password);
         if (!result.Succeeded)
         {
             Console.Error.WriteLine("Owner password recovery failed: " + string.Join(", ", result.Errors.Select(error => error.Code)));
@@ -88,7 +88,7 @@ public static class OwnerRecoveryCommand
         var characters = new List<char>();
         while (true)
         {
-            var key = Console.ReadKey(intercept: true);
+            ConsoleKeyInfo key = Console.ReadKey(intercept: true);
             if (key.Key == ConsoleKey.Enter)
             {
                 break;
@@ -110,6 +110,6 @@ public static class OwnerRecoveryCommand
             }
         }
 
-        return new string(characters.ToArray());
+        return new string([.. characters]);
     }
 }

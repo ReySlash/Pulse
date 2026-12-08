@@ -5,6 +5,7 @@
 - Automated unit tests.
 - Automated integration tests.
 - At least one end-to-end flow covering sign-in through viewing the Kinetiq dashboard.
+- On-demand mutation testing may be used during AI-assisted code review; it is not a CI gate or replacement for the required test layers.
 
 ## Critical scenarios to cover
 

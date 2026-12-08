@@ -1,4 +1,4 @@
-using api.src.Data;
+using api.src.Infrastructure.Persistence;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace api.src.Health;
@@ -12,7 +12,7 @@ public sealed class DatabaseHealthCheck(IServiceScopeFactory scopeFactory) : IHe
         try
         {
             await using var scope = scopeFactory.CreateAsyncScope();
-            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var db = scope.ServiceProvider.GetRequiredService<PulseDbContext>();
             var canConnect = await db.Database.CanConnectAsync(cancellationToken);
 
             return canConnect

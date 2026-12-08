@@ -1,6 +1,7 @@
-using api.src.Data;
 using api.src.Health;
 using api.src.Identity;
+using api.src.Infrastructure.Persistence;
+using api.src.Modules.Projects;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Net.Http.Headers;
@@ -21,8 +22,9 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddOpenApi();
 
 // Add DbContext to the service container
-builder.Services.AddDbContext<AppDbContext>(options =>
+builder.Services.AddDbContext<PulseDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddProjectsModule(builder.Configuration);
 builder.Services.AddPulseHealthChecks();
 
 var cookieSecurePolicy = builder.Environment.IsDevelopment()
@@ -60,7 +62,7 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
     options.Lockout.AllowedForNewUsers = true;
     options.Lockout.MaxFailedAccessAttempts = 5;
     options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
-}).AddEntityFrameworkStores<AppDbContext>()
+}).AddEntityFrameworkStores<PulseDbContext>()
     .AddSignInManager();
 
 builder.Services

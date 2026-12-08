@@ -23,8 +23,10 @@ M1 is operationally complete. The production API and PostgreSQL run on the new V
 - [x] Provision the single owner account with ASP.NET Core Identity through protected startup configuration.
 - [x] Implement password policy, breached-password screening, cookie sessions, CSRF, sign-in lockout, and account/IP limiting.
 - [x] Document the server-side Identity password recovery command and its redacted validation procedure; deployed validation remains an operator check.
-- Implement generic project registration, editable name/slug/health URL, archive lifecycle, and read-only archived access.
-- Generate, display once, hash, revoke, and replace production ingestion keys.
+- [x] Define and persist the first project domain model: UUID projects, lowercase mutable slugs, public HTTPS health URLs, active/archived state, immutable production credential history, keyed hashes, and EF Core migration.
+- [x] Add the Projects application layer with project and credential commands, handlers, result DTOs, repository ports, and unit-of-work abstraction.
+- [x] Implement generic project registration, editable name/slug/health URL, archive lifecycle, and read-only archived access through authenticated management APIs.
+- [x] Generate, display once, hash, revoke, and replace production ingestion keys through authenticated management APIs.
 
 ### 3. Telemetry ingestion and TypeScript integration
 
@@ -60,3 +62,7 @@ M1 is operationally complete. The production API and PostgreSQL run on the new V
 ## Implementation rule
 
 Resolve remaining open questions only when the relevant milestone reaches that decision. Any choice that changes the approved product boundary or data/privacy behavior must update the decision log and affected specifications before implementation continues.
+
+## Backend architecture rule
+
+The API follows the approved modular-monolith structure in [module boundaries](../architecture/module-boundaries.md). The initial project persistence slice has been refactored into the Projects module: business behavior is in `Domain/Entities/*Entity`, EF row shapes are in `Infrastructure/Persistence/Models/*Model`, mappings are in `*ModelConfiguration`, and the shared context is in infrastructure persistence. Migration metadata was regenerated after the namespace and model moves, and the PostgreSQL integration suite passes.

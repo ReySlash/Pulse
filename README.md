@@ -45,6 +45,7 @@ This documentation records the product and technical discovery for Pulse. Decisi
 | Document | Purpose | State |
 | --- | --- | --- |
 | [Testing strategy](docs/quality/testing-strategy.md) | Agreed minimum verification | Drafted; detailed suite open |
+| [Mutation testing](docs/quality/mutation-testing.md) | Local contract-first mutation review workflow | Implemented for Projects; baseline-only |
 | [Acceptance criteria](docs/quality/acceptance-criteria.md) | MVP outcome checks | Drafted; numeric criteria open |
 | [Performance targets](docs/quality/performance-targets.md) | Measurable performance limits | Open; numeric targets pending |
 | [Implementation plan](docs/planning/implementation-plan.md) | Ordered implementation work | M1 complete; M2 identity operations complete, projects next |

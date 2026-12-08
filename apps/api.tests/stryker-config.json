@@ -1,0 +1,22 @@
+{
+  "stryker-config": {
+    "project": "api.csproj",
+    "configuration": "Release",
+    "mutation-level": "Standard",
+    "reporters": [
+      "progress",
+      "cleartext",
+      "html",
+      "json"
+    ],
+    "mutate": [
+      "src/Modules/Projects/Domain/**/*.cs",
+      "src/Modules/Projects/Application/**/*.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 60,
+      "break": 0
+    }
+  }
+}

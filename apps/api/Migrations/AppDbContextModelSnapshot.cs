@@ -4,13 +4,13 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
-using api.src.Data;
+using api.src.Infrastructure.Persistence;
 
 #nullable disable
 
 namespace api.Migrations
 {
-    [DbContext(typeof(AppDbContext))]
+    [DbContext(typeof(PulseDbContext))]
     partial class AppDbContextModelSnapshot : ModelSnapshot
     {
         protected override void BuildModel(ModelBuilder modelBuilder)
@@ -218,6 +218,106 @@ namespace api.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("api.src.Modules.Projects.Infrastructure.Persistence.Models.IngestionCredentialModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Environment")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<byte[]>("KeyHash")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<string>("KeyPrefix")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ReplacedByCredentialId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId", "Environment")
+                        .IsUnique()
+                        .HasFilter("\"RevokedAt\" IS NULL AND \"Environment\" = 'Production'");
+
+                    b.HasIndex("ProjectId", "Id")
+                        .IsUnique();
+
+                    b.HasIndex("ProjectId", "ReplacedByCredentialId");
+
+                    b.HasIndex("ProjectId", "Environment", "KeyPrefix");
+
+                    b.ToTable("IngestionCredentials", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_IngestionCredentials_Environment", "\"Environment\" IN ('Production', 'Staging')");
+
+                            t.HasCheckConstraint("CK_IngestionCredentials_KeyHash", "octet_length(\"KeyHash\") = 32");
+
+                            t.HasCheckConstraint("CK_IngestionCredentials_RevokedAt", "\"RevokedAt\" IS NULL OR \"RevokedAt\" >= \"CreatedAt\"");
+                        });
+                });
+
+            modelBuilder.Entity("api.src.Modules.Projects.Infrastructure.Persistence.Models.ProjectModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("ProductionHealthUrl")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("Projects", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Projects_SlugFormat", "\"Slug\" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'");
+
+                            t.HasCheckConstraint("CK_Projects_Status", "\"Status\" IN ('Active', 'Archived')");
+                        });
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -267,6 +367,35 @@ namespace api.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("api.src.Modules.Projects.Infrastructure.Persistence.Models.IngestionCredentialModel", b =>
+                {
+                    b.HasOne("api.src.Modules.Projects.Infrastructure.Persistence.Models.ProjectModel", "Project")
+                        .WithMany("IngestionCredentials")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("api.src.Modules.Projects.Infrastructure.Persistence.Models.IngestionCredentialModel", "ReplacedByCredential")
+                        .WithMany("ReplacedCredentials")
+                        .HasForeignKey("ProjectId", "ReplacedByCredentialId")
+                        .HasPrincipalKey("ProjectId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Project");
+
+                    b.Navigation("ReplacedByCredential");
+                });
+
+            modelBuilder.Entity("api.src.Modules.Projects.Infrastructure.Persistence.Models.IngestionCredentialModel", b =>
+                {
+                    b.Navigation("ReplacedCredentials");
+                });
+
+            modelBuilder.Entity("api.src.Modules.Projects.Infrastructure.Persistence.Models.ProjectModel", b =>
+                {
+                    b.Navigation("IngestionCredentials");
                 });
 #pragma warning restore 612, 618
         }

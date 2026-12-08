@@ -11,7 +11,8 @@ These decisions remain necessary for complete implementation specifications. The
 ## Identity and projects
 
 - Password length, breached-password screening, session lifetime, failed-sign-in protection, recovery, MVP password hashing, and browser session transport are resolved; MFA follow-up and any Argon2id migration remain deferred.
-- Exact project/environment terminology and whether production key is the only key initially.
+- Exact project/environment terminology is settled for the persistence slice: production is the only created MVP credential environment, while the environment field remains explicit for future staging support.
+- Project and credential persistence keys, slug uniqueness, immutable credential replacement history, timestamp semantics, and raw-secret exclusion are resolved in the data architecture and domain model documents.
 - Whether and how permanently deleting an archived project is supported.
 - Exact authorization rules for owner APIs, project APIs, and ingestion credentials.
 

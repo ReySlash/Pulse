@@ -122,5 +122,26 @@ Decisions below were selected by the user during discovery. Recommendations not 
 | DEC-080 | Allow credentialed browser API requests only from `https://pulse.reyslash.com`; reject all other origins. | Approved |
 | DEC-081 | Use ASP.NET Core’s antiforgery cookie/header flow for dashboard CSRF protection. | Approved |
 | DEC-082 | Use a Vercel CNAME for `pulse.reyslash.com` and an A/AAAA record to the VPS for `pulse-api.reyslash.com`. | Approved |
+| DEC-119 | Use PostgreSQL UUID primary keys for projects and ingestion credentials so internal identity remains stable across mutable slugs and future telemetry history. | Approved |
+| DEC-120 | Preserve the approved `pulse_` credential format and store a non-secret key prefix plus a keyed hash for indexed lookup and verification; raw secrets are never persisted. | Approved |
+| DEC-121 | Store credential replacement as immutable history: insert a new credential, revoke the previous row once, and retain an optional replacement reference. | Approved |
+| DEC-122 | Update `Project.UpdatedAt` on every mutable project change; keep credential creation immutable and record one-way revocation timestamps. | Approved |
+| DEC-123 | Allow one active production credential per project and retain revoked credentials for auditability and future history references. | Approved |
+| DEC-124 | Implement the first project-domain milestone as persistence, domain validation, EF Core configuration, migration, and tests; defer authenticated management endpoints. | Approved |
+| DEC-125 | Organize the ASP.NET Core backend as a modular monolith with product modules under `Modules/{ModuleName}` and Domain, Application, Infrastructure, and Presentation layers owned by each module. | Approved |
+| DEC-126 | Keep domain entities separate from database row models. Use `{Name}Entity` for domain entities, `{Name}Model` for persistence models, and `{Name}ModelConfiguration` for EF Core mappings. | Approved |
+| DEC-127 | Keep shared `PulseDbContext` composition in infrastructure persistence; modules contribute their own persistence configurations and do not depend on one global models folder. | Approved |
+| DEC-128 | Keep Projects application use cases persistence-independent: commands, handlers, result DTOs, repository ports, and unit-of-work ports live under `Modules/Projects/Application`; EF adapters and HTTP presentation remain outside the application layer. | Approved |
+| DEC-129 | Wire the Projects module through authenticated owner-only controllers that delegate to application handlers; generated ingestion secrets are returned only by create/replace responses and never by persistence reads. | Approved |
+| DEC-130 | Perform credential replacement through one database transaction that revokes the current credential, inserts the replacement, and links the history rows while preserving the active-credential uniqueness invariant. | Approved |
+| DEC-131 | Trim project display names and require 1–200 characters. | Approved |
+| DEC-132 | Treat archive and restore as idempotent successful no-ops that do not change `UpdatedAt` when the requested state already applies. | Approved |
+| DEC-133 | Keep staging credentials explicit in the model but defer staging issuance and replacement from the MVP. | Approved |
+| DEC-134 | Reject null project and credential values and empty project PATCH requests with deterministic `400 Bad Request` validation responses. | Approved |
+| DEC-135 | Validate `IngestionCredentials:HmacKeyBase64` at application startup and fail fast when it is missing or invalid. | Approved |
+| DEC-136 | Allow credential revocation after project archival for security cleanup while blocking new issuance and replacement. | Approved |
+| DEC-137 | Require credential replacement links to remain within the same project and environment. | Approved |
+| DEC-138 | Treat invalid persisted project status or credential environment values as data-integrity failures; fail closed with controlled diagnostics and no fallback coercion. | Approved |
+| DEC-139 | Preserve database uniqueness for slugs and active production credentials and expose concurrent uniqueness conflicts as HTTP 409 responses. | Approved |
 
 See [open questions](open-questions.md) and the accepted [architecture decision records](../architecture/decisions/README.md).

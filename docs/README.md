@@ -13,6 +13,7 @@ This documentation records Pulse product discovery, technical specifications, ar
 - [Monorepo structure](architecture/monorepo-structure.md)
 - [Security architecture](architecture/security-architecture.md)
 - [Testing strategy](quality/testing-strategy.md)
+- [Mutation testing](quality/mutation-testing.md)
 - [Implementation plan](planning/implementation-plan.md)
 - [Milestones](planning/milestones.md)
 - [Backlog](planning/backlog.md)
@@ -20,5 +21,9 @@ This documentation records Pulse product discovery, technical specifications, ar
 - [Discovery progress](discovery/discovery-progress.md)
 - [Decision log](discovery/decision-log.md)
 - [Open questions](discovery/open-questions.md)
+
+## Module review artifacts
+
+- [Projects module failure modes](modules/Projects/failure-modes.md)
 
 The roadmap is ready for MVP implementation. Empty placeholders remain for performance targets and any future documents that require additional evidence.

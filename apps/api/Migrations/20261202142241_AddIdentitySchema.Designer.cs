@@ -5,13 +5,13 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
-using api.src.Data;
+using api.src.Infrastructure.Persistence;
 
 #nullable disable
 
 namespace api.Migrations
 {
-    [DbContext(typeof(AppDbContext))]
+        [DbContext(typeof(PulseDbContext))]
     [Migration("20261202142241_AddIdentitySchema")]
     partial class AddIdentitySchema
     {

@@ -56,9 +56,10 @@ Project management endpoints require the authenticated owner session and the nor
 - `POST /api/projects/{projectId}/credentials/{credentialId}/replace` creates a replacement, revokes the old credential, and returns the new secret once.
 - Existing credentials may be revoked after project archival; new issuance and replacement are rejected for archived projects.
 - Concurrent duplicate slug and active-production-credential writes return `409 Conflict` while database uniqueness remains authoritative.
+- Projects management errors use RFC 9457-style `ProblemDetails` responses with `type`, `title`, `status`, `detail`, `instance`, and a correlation `traceId`. Known not-found, validation, and conflict exceptions are mapped centrally by the API exception handler; unexpected exceptions return a generic `500` response without internal details.
 
 Credential generation requires the protected `IngestionCredentials:HmacKeyBase64` configuration value. The generated key uses the approved `pulse_` format; only its key prefix and keyed hash are persisted.
 
 ## Not yet specified
 
-Exact telemetry request/response JSON schemas, error code catalog, pagination, analytical endpoint contracts, management error envelopes, idempotency lifetime, API compatibility policy, and OpenAPI versioning remain open. The M2 authentication and Projects management paths documented above are established implementation routes. The per-key telemetry rate is 60 requests per minute and the batch limit is 500 events or 1 MB. Ingestion authentication uses the approved `Authorization: Bearer <key>` header, and generated credentials use the approved `pulse_` format with the documented key-prefix and keyed-hash storage rules.
+Exact telemetry request/response JSON schemas, error code catalog, pagination, analytical endpoint contracts, idempotency lifetime, API compatibility policy, and OpenAPI versioning remain open. The M2 authentication and Projects management paths documented above are established implementation routes. The per-key telemetry rate is 60 requests per minute and the batch limit is 500 events or 1 MB. Ingestion authentication uses the approved `Authorization: Bearer <key>` header, and generated credentials use the approved `pulse_` format with the documented key-prefix and keyed-hash storage rules.

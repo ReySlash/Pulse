@@ -1,5 +1,5 @@
 using api.src.Modules.Projects.Application.Commands;
-using api.src.Modules.Projects.Application.Exceptions;
+using api.src.Modules.Projects.Application.DTOs;
 using api.src.Modules.Projects.Application.Handlers;
 using api.src.Modules.Projects.Application.Queries;
 using Microsoft.AspNetCore.Authorization;
@@ -33,69 +33,26 @@ public sealed class ProjectsController(
 
     [HttpGet("{projectId:guid}")]
     public async Task<IActionResult> Get(Guid projectId, CancellationToken cancellationToken = default)
-    {
-        try
-        {
-            return Ok(await getProject.HandleAsync(new GetProjectQuery(projectId), cancellationToken));
-        }
-        catch (ProjectNotFoundException exception)
-        {
-            return NotFound(new { error = exception.Message });
-        }
-    }
+        => Ok(await getProject.HandleAsync(new GetProjectQuery(projectId), cancellationToken));
 
     [HttpPost]
     public async Task<IActionResult> Create(CreateProjectRequest request, CancellationToken cancellationToken = default)
     {
-        try
-        {
-            var result = await createProject.HandleAsync(
-                new CreateProjectCommand(request.DisplayName, request.Slug, request.ProductionHealthUrl), cancellationToken);
-            return CreatedAtAction(nameof(Get), new { projectId = result.Id }, result);
-        }
-        catch (DuplicateProjectSlugException exception)
-        {
-            return Conflict(new { error = exception.Message });
-        }
-        catch (ProjectConflictException exception)
-        {
-            return Conflict(new { error = exception.Message });
-        }
-        catch (ArgumentException exception)
-        {
-            return BadRequest(new { error = exception.Message });
-        }
+        ProjectDto result = await createProject.HandleAsync(
+            new CreateProjectCommand(request.DisplayName, request.Slug, request.ProductionHealthUrl), cancellationToken);
+        return CreatedAtAction(nameof(Get), new { projectId = result.Id }, result);
     }
 
     [HttpPatch("{projectId:guid}")]
     public async Task<IActionResult> Update(Guid projectId, JsonElement request, CancellationToken cancellationToken = default)
     {
-        try
-        {
-            var result = await updateProject.HandleAsync(
-                new UpdateProjectCommand(
-                    projectId,
-                    ReadOptionalString(request, "displayName"),
-                    ReadOptionalString(request, "slug"),
-                    ReadOptionalString(request, "productionHealthUrl")), cancellationToken);
-            return Ok(result);
-        }
-        catch (ProjectNotFoundException exception)
-        {
-            return NotFound(new { error = exception.Message });
-        }
-        catch (DuplicateProjectSlugException exception)
-        {
-            return Conflict(new { error = exception.Message });
-        }
-        catch (ProjectConflictException exception)
-        {
-            return Conflict(new { error = exception.Message });
-        }
-        catch (ArgumentException exception)
-        {
-            return BadRequest(new { error = exception.Message });
-        }
+        var result = await updateProject.HandleAsync(
+            new UpdateProjectCommand(
+                projectId,
+                ReadOptionalString(request, "displayName"),
+                ReadOptionalString(request, "slug"),
+                ReadOptionalString(request, "productionHealthUrl")), cancellationToken);
+        return Ok(result);
     }
 
     [HttpPost("{projectId:guid}/archive")]
@@ -109,83 +66,23 @@ public sealed class ProjectsController(
     [HttpPost("{projectId:guid}/credentials")]
     public async Task<IActionResult> CreateCredential(Guid projectId, CancellationToken cancellationToken = default)
     {
-        try
-        {
-            var result = await createCredential.HandleAsync(new CreateProductionCredentialCommand(projectId), cancellationToken);
-            return StatusCode(StatusCodes.Status201Created, result);
-        }
-        catch (ProjectNotFoundException exception)
-        {
-            return NotFound(new { error = exception.Message });
-        }
-        catch (ArchivedProjectException exception)
-        {
-            return Conflict(new { error = exception.Message });
-        }
-        catch (ActiveProductionCredentialExistsException exception)
-        {
-            return Conflict(new { error = exception.Message });
-        }
-        catch (ProjectConflictException exception)
-        {
-            return Conflict(new { error = exception.Message });
-        }
+        var result = await createCredential.HandleAsync(new CreateProductionCredentialCommand(projectId), cancellationToken);
+        return StatusCode(StatusCodes.Status201Created, result);
     }
 
     [HttpPost("{projectId:guid}/credentials/{credentialId:guid}/revoke")]
     public async Task<IActionResult> RevokeCredential(Guid projectId, Guid credentialId, CancellationToken cancellationToken = default)
-    {
-        try
-        {
-            return Ok(await revokeCredential.HandleAsync(new RevokeCredentialCommand(projectId, credentialId), cancellationToken));
-        }
-        catch (ProjectNotFoundException exception)
-        {
-            return NotFound(new { error = exception.Message });
-        }
-        catch (CredentialNotFoundException exception)
-        {
-            return NotFound(new { error = exception.Message });
-        }
-        catch (InvalidOperationException exception)
-        {
-            return Conflict(new { error = exception.Message });
-        }
-    }
+        => Ok(await revokeCredential.HandleAsync(new RevokeCredentialCommand(projectId, credentialId), cancellationToken));
 
     [HttpPost("{projectId:guid}/credentials/{credentialId:guid}/replace")]
     public async Task<IActionResult> ReplaceCredential(Guid projectId, Guid credentialId, CancellationToken cancellationToken = default)
     {
-        try
-        {
-            var result = await replaceCredential.HandleAsync(new ReplaceProductionCredentialCommand(projectId, credentialId), cancellationToken);
-            return StatusCode(StatusCodes.Status201Created, result);
-        }
-        catch (ProjectNotFoundException exception)
-        {
-            return NotFound(new { error = exception.Message });
-        }
-        catch (CredentialNotFoundException exception)
-        {
-            return NotFound(new { error = exception.Message });
-        }
-        catch (ArchivedProjectException exception)
-        {
-            return Conflict(new { error = exception.Message });
-        }
+        var result = await replaceCredential.HandleAsync(new ReplaceProductionCredentialCommand(projectId, credentialId), cancellationToken);
+        return StatusCode(StatusCodes.Status201Created, result);
     }
 
     private async Task<IActionResult> ChangeLifecycleAsync<T>(Func<Task<T>> action)
-    {
-        try
-        {
-            return Ok(await action());
-        }
-        catch (ProjectNotFoundException exception)
-        {
-            return NotFound(new { error = exception.Message });
-        }
-    }
+        => Ok(await action());
 
     private static string? ReadOptionalString(JsonElement request, string propertyName)
     {

@@ -9,19 +9,21 @@ Source report: `artifacts/mutation/projects/reports/mutation-report.json`
 After adding the actionable-mutant tests, the Projects mutation command completed successfully with the following results:
 
 - Command: `./scripts/run-mutation-tests.sh`
-- Tests discovered by Stryker: **76**
-- Mutants killed: **151**
+- Tests discovered by Stryker: **82**
+- Mutants killed: **154**
 - Mutants survived: **15**
 - Timeouts: **0**
 - Errors: **0**
-- Mutation score: **85.80%**
-- Focused Projects tests: **57 passed, 0 failed**
+- Mutation score: **85.56%**
+- Focused Projects tests: **82 passed, 0 failed**
 
-The latest run killed all 12 meaningful actionable gaps identified after the baseline run. The remaining survivors are intentional exception-message mutations (`643–646`, `662`, `725`, `734`, `743`, `759`, `792`, `803`, `821`), the equivalent regex-options mutation (`761`), and the equivalent duplicate replacement-validation mutations (`737`, `742`).
+The latest run killed all meaningful actionable gaps identified after the baseline run. The remaining survivors are intentional exception-message mutations (`677–680`, `696`, `759`, `768`, `777`, `802`, `837`, `882`, `898`), the equivalent regex-options mutation (`884`), and the equivalent duplicate replacement-validation mutations (`771`, `776`). Mutant IDs changed after validation logic moved into domain value objects; the current IDs above supersede the IDs in the historical baseline table below.
 
 The generated reports are available as [JSON](../../../artifacts/mutation/projects/reports/mutation-report.json) and [HTML](../../../artifacts/mutation/projects/reports/mutation-report.html).
 
-The report contained 42 surviving mutants and one timeout. The timeout is included below because it targets a confirmed contract and requires follow-up, but it is not counted as a surviving mutant.
+## Baseline survivor classification
+
+The following table records the original survivor review that drove the test-writing iteration. Its mutant IDs belong to the pre-value-object-refactor baseline and are retained for historical traceability.
 
 | Mutant        | Function / Symbol                                       | Mutation                                                   | Potential Uncovered Behavior                                         | Classification | Why                                                                                               | Next Test Iteration? |
 | ------------- | ------------------------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------- | -------------------- |
@@ -69,7 +71,7 @@ The report contained 42 surviving mutants and one timeout. The timeout is includ
 | 644           | `ProjectNotFoundException`                              | Removes exception message                                  | Not-found text changes                                               | Non-actionable | The contract concerns not-found behavior, not exact wording.                                      | No                   |
 | 645           | `CredentialNotFoundException`                           | Removes exception message                                  | Credential not-found text changes                                    | Non-actionable | Exact wording is unspecified; cross-project hiding is the relevant contract.                      | No                   |
 
-## Summary
+## Historical baseline summary
 
 - Total surviving mutants: **42**
 - Actionable: **32**
@@ -78,17 +80,26 @@ The report contained 42 surviving mutants and one timeout. The timeout is includ
 - Pending decision: **0**
 - Additional timeout reviewed: **1**, classified as Actionable
 
-### Next test-writing iteration
+### Historical next test-writing iteration
 
 The actionable mutants are:
 
 `768, 773, 774, 780, 786, 788, 798, 800, 805, 808, 809, 810, 817, 831, 833, 840, 841, 848, 728, 729, 736, 737, 742, 746, 750, 752, 756, 654, 656, 678, 679, 680, 702`
 
-## Mutation Report
+## Latest run summary
 
-- 151 killed
+- 82 tests discovered by Stryker
+- 154 killed
 - 15 survived
 - 0 timeouts
 - 0 errors
-- 85.80% mutation score
-- 57 focused tests passed
+- 85.56% mutation score
+- 82 focused tests passed
+
+The latest run has no remaining actionable mutants. The 15 survivors are classified as follows:
+
+- 12 non-actionable exception-message mutations: `677–680`, `696`, `759`, `768`, `777`, `802`, `837`, `882`, `898`
+- 1 equivalent regex-options mutation: `884`
+- 2 equivalent duplicate replacement-validation mutations: `771`, `776`
+
+No additional test-writing iteration is required for the current confirmed contracts. The historical baseline table and classification remain above for traceability; its IDs and totals must not be compared directly with the latest run because the value-object refactor changed mutation numbering and reduced the tested source surface.

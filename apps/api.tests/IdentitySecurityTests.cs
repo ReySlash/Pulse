@@ -58,6 +58,20 @@ public sealed class IdentitySecurityTests
     }
 
     [Fact]
+    public void SignInRateLimiter_periodic_cleanup_removes_expired_entries()
+    {
+        var clock = new ManualTimeProvider(DateTimeOffset.UtcNow);
+        using var limiter = new SignInRateLimiter(clock, TimeSpan.FromHours(1));
+
+        limiter.RecordFailure("owner@example.com", IPAddress.Parse("203.0.113.10"));
+        clock.Advance(TimeSpan.FromMinutes(15));
+
+        limiter.CleanupExpiredEntries();
+
+        Assert.Equal(0, limiter.TrackedEntryCount);
+    }
+
+    [Fact]
     public async Task PwnedPasswordValidator_rejects_a_password_found_in_response()
     {
         const string password = "password";

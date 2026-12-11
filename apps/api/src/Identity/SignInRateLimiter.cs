@@ -3,11 +3,27 @@ using System.Net;
 
 namespace api.src.Identity;
 
-public sealed class SignInRateLimiter
+public sealed class SignInRateLimiter : IDisposable
 {
     private static readonly TimeSpan Window = TimeSpan.FromMinutes(15);
+    private static readonly TimeSpan CleanupInterval = TimeSpan.FromMinutes(1);
     private const int MaxFailedAttempts = 5;
     private readonly ConcurrentDictionary<string, FailureWindow> windows = new();
+    private readonly TimeProvider timeProvider;
+    private readonly Timer cleanupTimer;
+
+    public SignInRateLimiter() : this(TimeProvider.System, CleanupInterval)
+    {
+    }
+
+    internal SignInRateLimiter(TimeProvider timeProvider, TimeSpan cleanupInterval)
+    {
+        ArgumentNullException.ThrowIfNull(timeProvider);
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(cleanupInterval, TimeSpan.Zero);
+
+        this.timeProvider = timeProvider;
+        cleanupTimer = new Timer(_ => CleanupExpiredEntries(), null, cleanupInterval, cleanupInterval);
+    }
 
     public bool IsBlocked(string? email, IPAddress? remoteIp)
     {
@@ -26,6 +42,26 @@ public sealed class SignInRateLimiter
         windows.TryRemove(IpKey(remoteIp), out _);
     }
 
+    public void Dispose() => cleanupTimer.Dispose();
+
+    internal int TrackedEntryCount => windows.Count;
+
+    internal void CleanupExpiredEntries()
+    {
+        var now = timeProvider.GetUtcNow();
+
+        foreach (var entry in windows)
+        {
+            lock (entry.Value)
+            {
+                if (now - entry.Value.StartedAt >= Window)
+                {
+                    windows.TryRemove(new KeyValuePair<string, FailureWindow>(entry.Key, entry.Value));
+                }
+            }
+        }
+    }
+
     private bool IsBlockedFor(string key)
     {
         if (!windows.TryGetValue(key, out var window))
@@ -35,7 +71,7 @@ public sealed class SignInRateLimiter
 
         lock (window)
         {
-            if (DateTimeOffset.UtcNow - window.StartedAt >= Window)
+            if (timeProvider.GetUtcNow() - window.StartedAt >= Window)
             {
                 windows.TryRemove(new KeyValuePair<string, FailureWindow>(key, window));
                 return false;
@@ -47,13 +83,14 @@ public sealed class SignInRateLimiter
 
     private void RecordFailureFor(string key)
     {
-        var window = windows.GetOrAdd(key, _ => new FailureWindow(DateTimeOffset.UtcNow));
+        var window = windows.GetOrAdd(key, _ => new FailureWindow(timeProvider.GetUtcNow()));
 
         lock (window)
         {
-            if (DateTimeOffset.UtcNow - window.StartedAt >= Window)
+            var now = timeProvider.GetUtcNow();
+            if (now - window.StartedAt >= Window)
             {
-                window.StartedAt = DateTimeOffset.UtcNow;
+                window.StartedAt = now;
                 window.FailedAttempts = 0;
             }
 

@@ -20,6 +20,7 @@
 - Authentication and project/credential boundaries prevent unauthorized access.
 - Owner provisioning is idempotent, rejects incomplete credentials, does not overwrite an existing account, and rejects breached passwords.
 - Sign-in requires the antiforgery token, returns generic invalid-credential responses, enforces account lockout, and enforces account/IP rate limits with `Retry-After`.
+- Sign-in rate-limit windows expire after 15 minutes and periodic cleanup removes expired in-memory account/IP entries.
 - Session cookies have the required secure attributes, sliding inactivity expiry, and seven-day absolute expiry.
 - Each supported exception redaction category has unit coverage, and integration tests verify that redacted values never reach stored telemetry.
 

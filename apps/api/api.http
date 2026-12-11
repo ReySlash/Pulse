@@ -7,3 +7,7 @@ Accept: application/json
 
 GET {{api_HostAddress}}/health/ready
 Accept: application/json
+
+##
+GET {{api_HostAddress}}/api/projects
+Accept: application/json

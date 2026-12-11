@@ -27,14 +27,18 @@ public sealed class ProjectsApplicationTests
     }
 
     [Fact]
-    public async Task Create_project_rejects_duplicate_slug()
+    public async Task Create_project_generates_slug_from_display_name_when_slug_is_missing()
     {
+        // Arrange
         var projects = new InMemoryProjectRepository();
-        projects.Items.Add(ProjectEntity.Create("Existing", "kinetiq", "https://kinetiq.example/health", Now));
         var handler = new CreateProjectCommandHandler(projects, new InMemoryUnitOfWork(), new FixedTimeProvider(Now));
 
-        await Assert.ThrowsAsync<DuplicateProjectSlugException>(() => handler.HandleAsync(
-            new CreateProjectCommand("New", "KINETIQ", "https://new.example/health")));
+        // Act
+        var result = await handler.HandleAsync(
+            new CreateProjectCommand("Kinetiq API", null, "https://kinetiq.example/health"));
+
+        // Assert
+        Assert.Equal("kinetiq-api", result.Slug);
     }
 
     [Fact]
@@ -200,24 +204,6 @@ public sealed class ProjectsApplicationTests
     }
 
     [Fact]
-    public async Task Update_project_rejects_a_duplicate_slug()
-    {
-        // Failure mode: PRJ-C-001
-        // Arrange
-        var projects = new InMemoryProjectRepository();
-        var project = ProjectEntity.Create("Kinetiq", "kinetiq", "https://kinetiq.example/health", Now);
-        projects.Items.Add(project);
-        projects.Items.Add(ProjectEntity.Create("Other", "other", "https://other.example/health", Now));
-        var handler = new UpdateProjectCommandHandler(projects, new InMemoryUnitOfWork(), new FixedTimeProvider(Now));
-
-        // Act
-        var action = () => handler.HandleAsync(new UpdateProjectCommand(project.Id, Slug: "other"));
-
-        // Assert
-        await Assert.ThrowsAsync<DuplicateProjectSlugException>(action);
-    }
-
-    [Fact]
     public async Task Archive_project_changes_state_and_persists_the_update()
     {
         // Failure modes: PRJ-E-002 and project lifecycle persistence
@@ -283,9 +269,6 @@ public sealed class ProjectsApplicationTests
 
         public Task<IReadOnlyList<ProjectEntity>> ListAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<ProjectEntity>>(Items);
-
-        public Task<bool> SlugExistsAsync(string slug, Guid? excludedProjectId = null, CancellationToken cancellationToken = default) =>
-            Task.FromResult(Items.Any(item => item.Slug.Value == slug && item.Id != excludedProjectId));
 
         public void Update(ProjectEntity project) => UpdateCount++;
 

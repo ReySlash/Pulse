@@ -85,13 +85,13 @@ public sealed class ProjectsApiTests(IdentityApiFixture fixture)
         using var client = fixture.CreateClient();
         var (_, token) = await IdentityApiFixture.BootstrapCsrfAsync(client);
         await SignInAsync(client, token);
+        var displayName = $"Kinetiq {Guid.NewGuid():N}";
 
         using var createProject = new HttpRequestMessage(HttpMethod.Post, "/api/projects")
         {
             Content = JsonContent.Create(new
             {
-                displayName = "Kinetiq",
-                slug = $"kinetiq-{Guid.NewGuid():N}",
+                displayName,
                 productionHealthUrl = "https://kinetiq.example/health"
             })
         };
@@ -100,7 +100,7 @@ public sealed class ProjectsApiTests(IdentityApiFixture fixture)
         var project = await projectResponse.Content.ReadFromJsonAsync<ProjectResponse>();
 
         (_, token) = await IdentityApiFixture.BootstrapCsrfAsync(client);
-        using var revoke = new HttpRequestMessage(HttpMethod.Post, $"/api/projects/{project!.Id}/credentials/{Guid.NewGuid()}/revoke");
+        using var revoke = new HttpRequestMessage(HttpMethod.Patch, $"/api/projects/{project!.Id}/credentials/{Guid.NewGuid()}/revoke");
         IdentityApiFixture.AddCsrf(revoke, token);
 
         var response = await client.SendAsync(revoke);
@@ -139,13 +139,13 @@ public sealed class ProjectsApiTests(IdentityApiFixture fixture)
         using var client = fixture.CreateClient();
         var (_, token) = await IdentityApiFixture.BootstrapCsrfAsync(client);
         await SignInAsync(client, token);
+        var displayName = $"Kinetiq {Guid.NewGuid():N}";
 
         using var createProject = new HttpRequestMessage(HttpMethod.Post, "/api/projects")
         {
             Content = JsonContent.Create(new
             {
-                displayName = "Kinetiq",
-                slug = $"kinetiq-{Guid.NewGuid():N}",
+                displayName,
                 productionHealthUrl = "https://kinetiq.example/health"
             })
         };
@@ -155,6 +155,8 @@ public sealed class ProjectsApiTests(IdentityApiFixture fixture)
 
         Assert.Equal(HttpStatusCode.Created, projectResponse.StatusCode);
         Assert.NotNull(project);
+        Assert.Equal(displayName.ToLowerInvariant().Replace(' ', '-'), project!.Slug);
+        Assert.Equal($"/api/projects/{project!.Id}", projectResponse.Headers.Location?.AbsolutePath);
 
         (_, token) = await IdentityApiFixture.BootstrapCsrfAsync(client);
         using var createCredential = new HttpRequestMessage(HttpMethod.Post, $"/api/projects/{project!.Id}/credentials");
@@ -173,9 +175,14 @@ public sealed class ProjectsApiTests(IdentityApiFixture fixture)
         Assert.Equal(HttpStatusCode.Created, replacementResponse.StatusCode);
 
         (_, token) = await IdentityApiFixture.BootstrapCsrfAsync(client);
-        using var archive = new HttpRequestMessage(HttpMethod.Post, $"/api/projects/{project.Id}/archive");
+        using var archive = new HttpRequestMessage(HttpMethod.Patch, $"/api/projects/{project.Id}/archive");
         IdentityApiFixture.AddCsrf(archive, token);
         Assert.Equal(HttpStatusCode.OK, (await client.SendAsync(archive)).StatusCode);
+
+        (_, token) = await IdentityApiFixture.BootstrapCsrfAsync(client);
+        using var restore = new HttpRequestMessage(HttpMethod.Patch, $"/api/projects/{project.Id}/restore");
+        IdentityApiFixture.AddCsrf(restore, token);
+        Assert.Equal(HttpStatusCode.OK, (await client.SendAsync(restore)).StatusCode);
     }
 
     private static async Task SignInAsync(HttpClient client, string token)

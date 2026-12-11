@@ -23,12 +23,16 @@ public sealed class ProjectEntity
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
 
-    public static ProjectEntity Create(string displayName, string slug, string productionHealthUrl, DateTimeOffset now)
+    public static ProjectEntity Create(string displayName, string? slug, string productionHealthUrl, DateTimeOffset now)
     {
+        var normalizedDisplayName = ProjectDisplayName.Create(displayName);
+        var normalizedSlug = string.IsNullOrWhiteSpace(slug)
+            ? ProjectSlug.CreateFromDisplayName(normalizedDisplayName.Value)
+            : ProjectSlug.Create(slug);
 
         return new(
-            ProjectDisplayName.Create(displayName),
-            ProjectSlug.Create(slug),
+            normalizedDisplayName,
+            normalizedSlug,
             ProductionHealthUrl.Create(productionHealthUrl),
             now
         );

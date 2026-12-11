@@ -127,16 +127,16 @@ public sealed class ProjectDomainTests
     }
 
     [Theory]
+    [InlineData(null)]
     [InlineData("")]
     [InlineData(" ")]
-    public void Create_rejects_empty_or_whitespace_slug(string slug)
+    public void Create_generates_slug_from_display_name_when_slug_is_missing(string? slug)
     {
-        // Failure mode: PRJ-B-001
         // Arrange
-        var action = () => ProjectEntity.Create("Kinetiq", slug, "https://kinetiq.example/health", DateTimeOffset.UtcNow);
+        var project = ProjectEntity.Create("Kinetiq API", slug, "https://kinetiq.example/health", DateTimeOffset.UtcNow);
 
-        // Act and Assert
-        Assert.Throws<ArgumentException>(action);
+        // Assert
+        Assert.Equal("kinetiq-api", project.Slug.Value);
     }
 
     [Fact]
@@ -309,15 +309,14 @@ public sealed class ProjectDomainTests
     }
 
     [Fact]
-    public void Project_rejects_null_slug_and_health_url()
+    public void Project_generates_slug_when_missing_and_rejects_null_health_url()
     {
-        // Failure mode: PRJ-N-001
         // Arrange
-        var nullSlug = () => ProjectEntity.Create("Kinetiq", null!, "https://kinetiq.example/health", DateTimeOffset.UtcNow);
+        var generatedSlug = ProjectEntity.Create("Kinetiq", null, "https://kinetiq.example/health", DateTimeOffset.UtcNow);
         var nullHealthUrl = () => ProjectEntity.Create("Kinetiq", "kinetiq", null!, DateTimeOffset.UtcNow);
 
         // Act and Assert
-        Assert.ThrowsAny<ArgumentException>(nullSlug);
+        Assert.Equal("kinetiq", generatedSlug.Slug.Value);
         Assert.ThrowsAny<ArgumentException>(nullHealthUrl);
     }
 

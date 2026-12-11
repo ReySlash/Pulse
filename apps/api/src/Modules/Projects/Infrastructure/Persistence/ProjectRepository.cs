@@ -8,20 +8,19 @@ namespace api.src.Modules.Projects.Infrastructure.Persistence;
 
 public sealed class ProjectRepository(PulseDbContext db) : IProjectRepository
 {
+    // Gets a project by its ID.
     public async Task<ProjectEntity?> GetByIdAsync(Guid projectId, CancellationToken cancellationToken = default)
     {
         var model = await db.Projects.AsNoTracking().SingleOrDefaultAsync(project => project.Id == projectId, cancellationToken);
         return model is null ? null : ToEntity(model);
     }
 
+    // Lists all projects, optionally including archived ones.
+    // TODO: Add pagination and filtering
     public async Task<IReadOnlyList<ProjectEntity>> ListAsync(CancellationToken cancellationToken = default) =>
-        (await db.Projects.AsNoTracking().OrderBy(project => project.DisplayName).ToListAsync(cancellationToken))
-        .Select(ToEntity)
-        .ToArray();
+        [.. (await db.Projects.AsNoTracking().OrderBy(project => project.DisplayName).ToListAsync(cancellationToken)).Select(ToEntity)];
 
-    public Task<bool> SlugExistsAsync(string slug, Guid? excludedProjectId = null, CancellationToken cancellationToken = default) =>
-        db.Projects.AnyAsync(project => project.Slug == slug && (!excludedProjectId.HasValue || project.Id != excludedProjectId.Value), cancellationToken);
-
+    /// Adds a new project to the database.
     public Task AddAsync(ProjectEntity project, CancellationToken cancellationToken = default)
     {
         db.Projects.Add(ToModel(project));

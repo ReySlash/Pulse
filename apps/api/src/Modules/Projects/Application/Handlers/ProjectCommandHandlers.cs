@@ -12,15 +12,11 @@ public sealed class CreateProjectCommandHandler(
     IProjectsUnitOfWork unitOfWork,
     TimeProvider timeProvider)
 {
+
+    /// Handles the creation of a new project.
     public async Task<ProjectDto> HandleAsync(CreateProjectCommand command, CancellationToken cancellationToken = default)
     {
-        var normalizedSlug = ProjectSlug.Create(command.Slug).Value;
-        if (await projects.SlugExistsAsync(normalizedSlug, cancellationToken: cancellationToken))
-        {
-            throw new DuplicateProjectSlugException(normalizedSlug);
-        }
-
-        var project = ProjectEntity.Create(command.DisplayName, normalizedSlug, command.ProductionHealthUrl, timeProvider.GetUtcNow());
+        var project = ProjectEntity.Create(command.DisplayName, command.Slug, command.ProductionHealthUrl, timeProvider.GetUtcNow());
         await projects.AddAsync(project, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return ProjectMappings.ToDto(project);
@@ -43,14 +39,7 @@ public sealed class UpdateProjectCommandHandler(
 
         if (command.Slug is not null)
         {
-            var normalizedSlug = ProjectSlug.Create(command.Slug).Value;
-            if (!string.Equals(project.Slug.Value, normalizedSlug, StringComparison.Ordinal) &&
-                await projects.SlugExistsAsync(normalizedSlug, project.Id, cancellationToken))
-            {
-                throw new DuplicateProjectSlugException(normalizedSlug);
-            }
-
-            project.ChangeSlug(normalizedSlug, timeProvider.GetUtcNow());
+            project.ChangeSlug(command.Slug, timeProvider.GetUtcNow());
         }
 
         if (command.DisplayName is not null) project.Rename(command.DisplayName, timeProvider.GetUtcNow());

@@ -8,6 +8,7 @@ namespace api.src.Modules.Projects.Application.Handlers;
 
 public sealed class GetProjectQueryHandler(IProjectRepository projects)
 {
+    // Gets a project by its ID.
     public async Task<ProjectDto> HandleAsync(GetProjectQuery query, CancellationToken cancellationToken = default)
     {
         var project = await projects.GetByIdAsync(query.ProjectId, cancellationToken)
@@ -18,12 +19,12 @@ public sealed class GetProjectQueryHandler(IProjectRepository projects)
 
 public sealed class ListProjectsQueryHandler(IProjectRepository projects)
 {
+    /// Lists all projects, optionally including archived ones.
     public async Task<IReadOnlyList<ProjectDto>> HandleAsync(ListProjectsQuery query, CancellationToken cancellationToken = default)
     {
-        var items = await projects.ListAsync(cancellationToken);
-        return items
+        IReadOnlyList<ProjectEntity> items = await projects.ListAsync(cancellationToken);
+        return [.. items
             .Where(project => query.IncludeArchived || project.Status == ProjectStatus.Active)
-            .Select(ProjectMappings.ToDto)
-            .ToArray();
+            .Select(ProjectMappings.ToDto)];
     }
 }

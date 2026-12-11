@@ -18,6 +18,7 @@
 - 5xx error rate, per-route/method grouping, and p95 bucket calculations are correct.
 - Archived projects stop ingestion/probing and retain read-only history.
 - Authentication and project/credential boundaries prevent unauthorized access.
+- Project reads return sanitized `503 Service Unavailable` responses when the database is unreachable.
 - Owner provisioning is idempotent, rejects incomplete credentials, does not overwrite an existing account, and rejects breached passwords.
 - Sign-in requires the antiforgery token, returns generic invalid-credential responses, enforces account lockout, and enforces account/IP rate limits with `Retry-After`.
 - Sign-in rate-limit windows expire after 15 minutes and periodic cleanup removes expired in-memory account/IP entries.

@@ -81,3 +81,13 @@ Finish work with:
 - validation and results;
 - commit and push status; and
 - known risks, blockers, and recommended next action.
+
+## Approved backlog context
+
+Pulse is a private, single-owner operations dashboard for production applications, beginning with Kinetiq. The MVP covers availability, request performance, and exceptions; GitHub Issues are the source of truth for the approved story stack.
+
+Expensive product decisions identified during backlog discovery include owner account provisioning and recovery, telemetry and ingestion-key contracts, metric aggregation and time ranges, availability-incident thresholds, raw-data retention, and exception-detail navigation.
+
+Current story stack:
+
+- [#17](https://github.com/ReySlash/Pulse/issues/17) through [#25](https://github.com/ReySlash/Pulse/issues/25), in numeric order.

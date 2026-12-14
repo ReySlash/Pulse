@@ -14,4 +14,4 @@ The first release will prove this value with Kinetiq. It will favor a small, dep
 
 The MVP is useful when the owner can sign in and see Kinetiq production availability, recent incidents, request volume, server error rate, p95 request duration, and grouped exceptions in a regularly refreshed dashboard.
 
-Specific measurable release criteria remain in [acceptance criteria](../quality/acceptance-criteria.md).
+Specific release criteria will be defined during incremental product discovery.

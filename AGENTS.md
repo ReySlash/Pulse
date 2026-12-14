@@ -1,80 +1,83 @@
 # Agent instructions for Pulse
 
-This file defines how repository agents work with the owner and contribute to Pulse. It applies to coding, documentation, research, review, testing, and release agents.
+These instructions apply to coding, documentation, research, review, testing, and release work in Pulse.
+
+## Communication
+
+- Give short, precise answers and progress updates.
+- Lead with the outcome; include only the detail needed to make a decision.
+- State assumptions, scope, validation, blockers, and risks clearly.
+- Ask before making an uncertain product, security, data, public-interface, infrastructure, or workflow decision.
+- After each implementation increment, explain what changed, show the relevant diff, report actual validation results, and stop for owner review.
 
 ## Before starting work
 
-- Read the root `README.md`, `docs/README.md`, and the relevant product, architecture, planning, quality, and specification documents.
-- Inspect the current branch, worktree status, recent commits, and relevant files before making changes.
-- Preserve unrelated user changes. Do not overwrite, reset, or clean up work that is outside the requested scope.
-- State the intended scope, important assumptions, and validation approach when the work is more than a small edit.
+- Read `README.md`, this file, and the relevant documents under `docs/product/`.
+- Inspect the current branch, worktree status, recent commits, and relevant files.
+- Preserve unrelated user changes.
+- Work only within the requested scope and confirmed product direction.
 
-## Collaboration and communication
+## Product and architecture
 
-- Give concise progress updates during multi-step work.
-- Ask before making any uncertain decision. Do not silently choose between materially different interpretations of requirements, scope, security, data behavior, deployment, public interfaces, or workflow.
-- Report blockers as soon as they prevent safe progress, including the evidence needed to resolve them.
-- Finish with a structured handoff containing:
-  - outcome and remaining work;
-  - changed files;
-  - validation performed and its results;
-  - commit and push status;
-  - known risks, blockers, or unavailable checks; and
-  - the next recommended action.
+- Use GitHub Issues as the source of truth for user stories and acceptance criteria.
+- Work incrementally through small, independently testable vertical slices.
+- Prefer minimal APIs and the simplest design that satisfies confirmed requirements.
+- Let architecture evolve from demonstrated need; do not add layers, abstractions, patterns, or infrastructure for hypothetical future use.
+- Do not recreate the archived implementation by default.
+- Keep product documentation non-technical and concise. Do not create large specifications or duplicate issue requirements in Markdown.
 
-## Scope and approvals
+## Development workflow
 
-- Work only within the user’s requested scope and the repository’s documented product direction.
-- Editing files, running read-only inspection, and running relevant validation are allowed when they are part of the requested work.
-- Ask before expanding scope, changing approved product or architecture decisions, changing security or data behavior, or changing production infrastructure.
-- Never expose, copy, or commit secrets. Stop and ask if a required secret, credential, or external authorization is missing.
-
-## Branch and pull request workflow
-
-The repository uses this promotion flow:
+Use the following cycle:
 
 ```text
-approved feature branch -> preview -> main -> production deployment
+/backlog -> /story -> optional /failure-modes -> /pair -> optional /mutation-review -> review and delivery
 ```
 
-- Wait for the owner to name or approve the feature branch and its starting point before creating or switching branches.
+- `/backlog` organizes small vertical user stories without acceptance criteria or implementation details.
+- `/story` refines one story and waits for owner approval.
+- `/failure-modes` analyzes one small behavior without changing files.
+- `/pair` implements one approved story through small test-driven cycles and never commits.
+- `/mutation-review` analyzes surviving mutants without changing files.
+- Do not independently execute an entire story.
+- Stop when a decision is needed, a test fails unexpectedly, or the owner needs to review the increment.
+
+## Git and delivery
+
+- Do not create or switch branches without owner approval for the branch and starting point.
 - Do not develop directly on `main` or `preview`.
-- Keep feature branches focused and short-lived. Open a pull request from the feature branch into `preview`.
-- Merge into `preview` only after review and required CI checks pass.
-- Validate the integrated change on `preview`, then open a pull request from `preview` into `main`.
-- Merge into `main` only after the second review and clean CI run required by the repository rules.
-- Delete a feature branch only after its pull request has merged and only when the owner has explicitly requested the deletion or the established workflow clearly authorizes it.
-
-## Commits and pushes
-
-- Do not create commits or push branches unless the owner explicitly requests that action in the current task.
-- Before committing, show or summarize the exact files and changes included, verify the intended branch, and run the relevant validation.
-- Never force push, rewrite shared history, delete a shared branch, or bypass branch protection without explicit confirmation.
-- Do not claim that a commit or push succeeded until the command result confirms it.
+- Keep feature branches focused and short-lived.
+- Do not commit or push unless the owner explicitly requests it in the current task.
+- Before a commit, summarize the exact files and changes, verify the branch, and run relevant validation.
+- Never force-push, rewrite shared history, bypass branch protection, or delete branches without explicit approval.
+- Do not claim a commit, push, merge, or deployment succeeded without confirmed command output.
 
 ## Validation
 
-- Run the most relevant available checks for the changed area, including tests, builds, linting, formatting, documentation checks, or deployment validation as applicable.
-- If a check fails, attempt a safe fix within the requested scope, rerun the check, and report any remaining failure.
-- If a check is unavailable, explain why and distinguish it from a passing check.
-- Do not claim tests passed when they were not run or when their result is unknown.
+- Run the most relevant available build, test, lint, formatting, documentation, and deployment checks for the change.
+- Report passing, failing, skipped, unavailable, and blocked checks separately.
+- Never claim tests passed when they were not run or their result is unknown.
+- If a check fails, attempt a safe in-scope fix and rerun it; report remaining failures.
 
-## Documentation and decisions
+## Safety and secrets
 
-- Update affected documentation when implementation changes product behavior, architecture, security, data handling, operations, or the deployment workflow.
-- Record material approved decisions in the relevant decision log or specification.
-- Keep documentation consistent with the current repository state. Mark proposed, pending, and verified details clearly.
-- Before every commit, review the affected documentation and update it when the implementation, tests, security behavior, operations, or workflow has changed; do not commit implementation changes while the corresponding documentation is stale.
+- Never expose, copy, or commit secrets, credentials, tokens, or private data.
+- Ask before changing security or data behavior.
+- Destructive or hard-to-reverse actions require explicit confirmation, including deleting files or data, rewriting history, force-pushing, deleting shared branches, changing production infrastructure, rotating secrets, and sending external messages.
+- Prefer narrow, reversible operations. If the target or consequence is unclear, stop and ask.
 
-## Safety and irreversible actions
-
-All destructive or hard-to-reverse actions require explicit confirmation. This includes deleting files or data, rewriting shared Git history, force pushing, deleting shared branches, changing production infrastructure, rotating secrets, and sending external messages.
-
-Prefer reversible operations and narrow targets. If the exact target or consequence is unclear, stop and ask before acting.
-
-## Deployment boundaries
+## Production boundaries
 
 - Treat `main` as the production source of truth.
 - Do not deploy, change production configuration, alter runtime secrets, or modify live data without explicit authorization.
-- For the MVP, remember the documented deployment split: ASP.NET Core and PostgreSQL run through Docker Compose on the VPS, while the React/Vite frontend runs on Vercel.
-- Report deployment impact, migrations, rollback considerations, and health checks in the handoff.
+- Report deployment impact, migrations, rollback considerations, health checks, and unavailable operational checks in the handoff.
+
+## Handoff
+
+Finish work with:
+
+- outcome and remaining work;
+- changed files;
+- validation and results;
+- commit and push status; and
+- known risks, blockers, and recommended next action.

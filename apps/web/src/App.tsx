@@ -18,7 +18,7 @@ function App() {
 
   async function signIn(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const response = await fetch("http://127.0.0.1:8080/auth/sign-in", {
+    const response = await fetch("http://127.0.0.1:8080/api/v1/auth/login?useCookies=true", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",

@@ -1,45 +1,31 @@
-using System.Security.Claims;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
+using api.src.Modules.Auth.Entities;
 
-namespace api.src.modules.auth;
 
-public static class AuthEndpoints
+namespace api.src.Modules.Auth;
+
+public static class AuthController
 {
-    public static IEndpointRouteBuilder MapAuthEndpoints(this IEndpointRouteBuilder endpoints)
+    private const string BaseRoute = "/api/v1/auth";
+    private static readonly HashSet<string> AllowList = new(StringComparer.OrdinalIgnoreCase)
     {
-        var group = endpoints.MapGroup("/auth");
-        group.MapPost("/sign-in", SignIn);
-        return endpoints;
-    }
+        "/api/v1/auth/login",
+        "/api/v1/auth/register",
+    };
 
-    private static async Task<IResult> SignIn(
-        SignInRequest request,
-        HttpContext context,
-        IConfiguration configuration)
+    public static void MapAuthController(this WebApplication app)
     {
-        // Get owner credentials from configuration
-        var ownerEmail = configuration["Owner:Email"];
-        var ownerPassword = configuration["Owner:Password"];
+        var authGroup = app.MapGroup(BaseRoute);
 
-        // Validate credentials
-        if (request.Email != ownerEmail || request.Password != ownerPassword)
+        authGroup.MapIdentityApi<UserModel>().AddEndpointFilter(async (context, next) =>
         {
-            return Results.Unauthorized();
-        }
+            var request = context.HttpContext.Request;
+            if (!HttpMethods.IsPost(request.Method) ||
+                !AllowList.Contains(request.Path.Value ?? string.Empty))
+            {
+                return Results.NotFound();
+            }
 
-        // Create identity
-        var identity = new ClaimsIdentity(
-            [new Claim(ClaimTypes.Name, ownerEmail)], // Add name claim
-            CookieAuthenticationDefaults.AuthenticationScheme); // Use default scheme
-
-        // Sign in the user
-        await context.SignInAsync(
-            CookieAuthenticationDefaults.AuthenticationScheme, // Use default scheme
-            new ClaimsPrincipal(identity)); // Use the identity we created
-
-        return Results.Ok();
+            return await next(context);
+        });
     }
 }
-
-public record SignInRequest(string Email, string Password);

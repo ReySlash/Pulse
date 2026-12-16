@@ -39,6 +39,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
     options.ExpireTimeSpan = TimeSpan.FromDays(3);
 });
+
 builder.Services.AddAuthorization();
 
 var app = builder.Build();

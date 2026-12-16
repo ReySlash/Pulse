@@ -25,6 +25,16 @@ public sealed class DatabaseAvailabilityTests : IClassFixture<UnavailableDatabas
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
     }
+
+    [Fact]
+    public async Task public_registration_is_disabled_after_owner_bootstrap()
+    {
+        var response = await client.PostAsJsonAsync(
+            "/api/v1/auth/register",
+            new { email = "new-owner@example.test", password = "pulse-test-password" });
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }
 
 public sealed class UnavailableDatabaseApiFactory : WebApplicationFactory<Program>

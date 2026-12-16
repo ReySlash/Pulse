@@ -9,7 +9,6 @@ public static class AuthController
     private static readonly HashSet<string> AllowList = new(StringComparer.OrdinalIgnoreCase)
     {
         "/api/v1/auth/login",
-        "/api/v1/auth/register",
     };
 
     public static void MapAuthController(this WebApplication app)

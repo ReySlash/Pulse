@@ -1,4 +1,4 @@
-import { useState, type SubmitEvent } from "react";
+import { useEffect, useState, type SubmitEvent } from "react";
 import { Button } from "../components/ui/button";
 import {
   Card,
@@ -15,18 +15,35 @@ function App() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [signedIn, setSignedIn] = useState(false);
+  const [loginError, setLoginError] = useState("");
+
+  useEffect(() => {
+    fetch("http://127.0.0.1:8080/api/v1/overview", {
+      credentials: "include",
+    })
+      .then((response) => setSignedIn(response.ok))
+      .catch(() => setSignedIn(false));
+  }, []);
 
   async function signIn(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const response = await fetch("http://127.0.0.1:8080/api/v1/auth/login?useCookies=true", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({ email, password }),
-    });
+    setLoginError("");
 
-    if (response.ok) {
-      setSignedIn(true);
+    try {
+      const response = await fetch("http://127.0.0.1:8080/api/v1/auth/login?useCookies=true", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (response.ok) {
+        setSignedIn(true);
+      } else {
+        setLoginError("Invalid email or password.");
+      }
+    } catch {
+      setLoginError("Invalid email or password.");
     }
   }
 
@@ -42,6 +59,7 @@ function App() {
           </CardHeader>
           <form onSubmit={signIn}>
             <CardContent>
+              {loginError && <p role="alert">{loginError}</p>}
               <div className="flex flex-col gap-6">
                 <div className="grid gap-2">
                   <Label htmlFor="email">Email</Label>

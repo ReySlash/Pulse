@@ -1,5 +1,7 @@
 using api.src.Infrastructure.Persistence;
+using api.src.Infrastructure;
 using Microsoft.EntityFrameworkCore;
+using api.src.Modules;
 using api.src.Modules.Auth.Entities;
 using api.src.Modules.Auth;
 
@@ -41,6 +43,8 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
+app.UseDatabaseExceptionHandling();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -52,11 +56,8 @@ app.UseAuthorization();
 
 // Map controllers
 app.MapAuthController();
-
-// Health checks
-app.MapGet("/api/v1/health/live", () => Results.Ok(new { status = "ok" }));
-
-// Root endpoint
-app.MapGet("/api/v1/", () => Results.Ok(new { name = "Pulse", status = "ready" }));
+app.MapSystemEndpoints();
 
 app.Run();
+
+public partial class Program;

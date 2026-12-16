@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using api.src.Modules.Projects.Exceptions;
 
 namespace api.src.Modules.Projects.ValueObjects;
 
@@ -17,7 +18,9 @@ public sealed partial record ProjectSlug
             ? Normalize(projectName)
             : providedSlug;
 
-        if (string.IsNullOrWhiteSpace(slug))
+        if (string.IsNullOrWhiteSpace(slug) ||
+            slug.Length is < 3 or > 255 ||
+            !ValidSlug().IsMatch(slug))
         {
             throw new InvalidProjectSlugException();
         }
@@ -34,6 +37,7 @@ public sealed partial record ProjectSlug
 
     [GeneratedRegex("[^a-z0-9]+")]
     private static partial Regex NonSlugCharacters();
-}
 
-public sealed class InvalidProjectSlugException : Exception;
+    [GeneratedRegex("^[a-z0-9]+(?:-[a-z0-9]+)*$")]
+    private static partial Regex ValidSlug();
+}

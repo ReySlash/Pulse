@@ -6,7 +6,7 @@ function App() {
   const [signedIn, setSignedIn] = useState(false);
 
   useEffect(() => {
-    fetch("http://127.0.0.1:8080/api/v1/overview", {
+    fetch("http://127.0.0.1:8080/api/v1/projects", {
       credentials: "include",
     })
       .then((response) => setSignedIn(response.ok))

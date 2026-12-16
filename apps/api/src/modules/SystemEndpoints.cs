@@ -8,7 +8,5 @@ public static class SystemEndpoints
 
         app.MapGet("/api/v1/", () => Results.Ok(new { name = "Pulse", status = "ready" }));
 
-        app.MapGet("/api/v1/overview", () => Results.Ok(new { status = "ready" }))
-            .RequireAuthorization();
     }
 }

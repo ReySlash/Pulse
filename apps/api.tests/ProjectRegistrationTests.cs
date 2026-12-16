@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
@@ -22,6 +23,8 @@ public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiF
     [Fact]
     public async Task registration_generates_slug_from_project_name_when_slug_is_omitted()
     {
+        var suffix = Guid.NewGuid().ToString("N");
+
         var login = await client.PostAsJsonAsync(
             "/api/v1/auth/login?useCookies=true",
             new { email = "owner@example.test", password = "pulse-test-password" });
@@ -32,7 +35,7 @@ public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiF
             "/api/v1/projects",
             new
             {
-                name = "Kinetiq",
+                name = $"Kinetiq {suffix}",
                 environment = "production",
                 healthUrl = "https://kinetiq.example/health",
             });
@@ -41,7 +44,7 @@ public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiF
 
         var project = await response.Content.ReadFromJsonAsync<RegisterProjectResponse>();
 
-        Assert.Equal("kinetiq", project?.Slug);
+        Assert.Equal($"kinetiq-{suffix}", project?.Slug);
     }
 
     [Fact]
@@ -69,6 +72,8 @@ public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiF
     [Fact]
     public async Task registration_accepts_a_valid_provided_slug()
     {
+        var slug = $"kinetiq-production-{Guid.NewGuid():N}";
+
         var login = await client.PostAsJsonAsync(
             "/api/v1/auth/login?useCookies=true",
             new { email = "owner@example.test", password = "pulse-test-password" });
@@ -80,7 +85,7 @@ public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiF
             new
             {
                 name = "Kinetiq Production",
-                slug = "kinetiq-production",
+                slug,
                 environment = "production",
                 healthUrl = "https://kinetiq.example/health",
             });
@@ -89,7 +94,7 @@ public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiF
 
         var project = await response.Content.ReadFromJsonAsync<RegisterProjectResponse>();
 
-        Assert.Equal("kinetiq-production", project?.Slug);
+        Assert.Equal(slug, project?.Slug);
     }
 
     [Fact]
@@ -131,6 +136,117 @@ public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiF
                 slug = new string('a', 256),
                 environment = "production",
                 healthUrl = "https://another.example/health",
+            });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task registered_kinetiq_appears_in_authenticated_overview()
+    {
+        var login = await client.PostAsJsonAsync(
+            "/api/v1/auth/login?useCookies=true",
+            new { email = "owner@example.test", password = "pulse-test-password" });
+
+        Assert.True(login.IsSuccessStatusCode, $"Login status: {login.StatusCode}");
+
+        var response = await client.GetAsync("/api/v1/projects");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        using var overview = await response.Content.ReadFromJsonAsync<JsonDocument>();
+        var projects = overview!.RootElement.GetProperty("projects");
+
+        Assert.Contains(
+            projects.EnumerateArray(),
+            project => project.GetProperty("slug").GetString() == "kinetiq");
+    }
+
+    [Fact]
+    public async Task registration_rejects_a_project_name_shorter_than_three_characters()
+    {
+        var login = await client.PostAsJsonAsync(
+            "/api/v1/auth/login?useCookies=true",
+            new { email = "owner@example.test", password = "pulse-test-password" });
+
+        Assert.True(login.IsSuccessStatusCode, $"Login status: {login.StatusCode}");
+
+        var response = await client.PostAsJsonAsync(
+            "/api/v1/projects",
+            new
+            {
+                name = "ab",
+                slug = "short-name-test",
+                environment = "production",
+                healthUrl = "https://short-name.example/health",
+            });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task registration_rejects_an_invalid_health_url()
+    {
+        var login = await client.PostAsJsonAsync(
+            "/api/v1/auth/login?useCookies=true",
+            new { email = "owner@example.test", password = "pulse-test-password" });
+
+        Assert.True(login.IsSuccessStatusCode, $"Login status: {login.StatusCode}");
+
+        var response = await client.PostAsJsonAsync(
+            "/api/v1/projects",
+            new
+            {
+                name = "Invalid Health URL",
+                slug = "invalid-health-url",
+                environment = "production",
+                healthUrl = "not-a-url",
+            });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task projects_listing_does_not_expose_ingestion_keys()
+    {
+        var login = await client.PostAsJsonAsync(
+            "/api/v1/auth/login?useCookies=true",
+            new { email = "owner@example.test", password = "pulse-test-password" });
+
+        Assert.True(login.IsSuccessStatusCode, $"Login status: {login.StatusCode}");
+
+        var response = await client.GetAsync("/api/v1/projects");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        using var projectsResponse = await response.Content.ReadFromJsonAsync<JsonDocument>();
+        var projects = projectsResponse!.RootElement.GetProperty("projects");
+
+        Assert.NotEmpty(projects.EnumerateArray());
+        Assert.All(projects.EnumerateArray(), project =>
+        {
+            Assert.False(project.TryGetProperty("ingestionKey", out _));
+            Assert.False(project.TryGetProperty("ingestionKeyHash", out _));
+        });
+    }
+
+    [Fact]
+    public async Task registration_rejects_an_http_health_url()
+    {
+        var login = await client.PostAsJsonAsync(
+            "/api/v1/auth/login?useCookies=true",
+            new { email = "owner@example.test", password = "pulse-test-password" });
+
+        Assert.True(login.IsSuccessStatusCode, $"Login status: {login.StatusCode}");
+
+        var response = await client.PostAsJsonAsync(
+            "/api/v1/projects",
+            new
+            {
+                name = "HTTP Health URL",
+                slug = "http-health-url",
+                environment = "production",
+                healthUrl = "http://health.example/health",
             });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

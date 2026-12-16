@@ -12,6 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add OpenAPI documentation
 builder.Services.AddOpenApi();
+builder.Services.AddValidation();
 
 // Add CORS configuration
 builder.Services.AddCors(options => options.AddPolicy("web", policy =>

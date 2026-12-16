@@ -1,28 +1,33 @@
 import { useState, type SubmitEvent } from "react";
 import {
-  Card,
   CardContent,
-  CardDescription,
   CardFooter,
-  CardHeader,
-  CardTitle,
 } from "../../../components/ui/card";
 import { Button } from "../../../components/ui/button";
+import { DialogClose } from "../../../components/ui/dialog";
 import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
 
-type RegisteredProject = {
+export type RegisteredProject = {
+  id: string;
   name: string;
+  slug: string;
+  environment: string;
+  healthUrl: string;
   ingestionKey: string;
 };
 
-export function ProjectRegistrationForm() {
+type ProjectRegistrationFormProps = {
+  onRegistered?: (project: RegisteredProject) => void;
+};
+
+export function ProjectRegistrationForm({
+  onRegistered,
+}: ProjectRegistrationFormProps) {
   const [projectName, setProjectName] = useState("");
   const [projectSlug, setProjectSlug] = useState("");
   const [healthUrl, setHealthUrl] = useState("");
   const [registrationError, setRegistrationError] = useState("");
-  const [registeredProject, setRegisteredProject] =
-    useState<RegisteredProject | null>(null);
 
   async function registerProject(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,7 +48,7 @@ export function ProjectRegistrationForm() {
 
       if (response.ok) {
         const project = await response.json();
-        setRegisteredProject(project);
+        onRegistered?.(project);
         setProjectName("");
         setProjectSlug("");
         setHealthUrl("");
@@ -60,13 +65,8 @@ export function ProjectRegistrationForm() {
   }
 
   return (
-    <Card className="mt-10 max-w-xl">
-      <CardHeader>
-        <CardTitle>Register project</CardTitle>
-        <CardDescription>Add a production project for monitoring.</CardDescription>
-      </CardHeader>
-      <form onSubmit={registerProject}>
-        <CardContent className="grid gap-4">
+    <form onSubmit={registerProject}>
+      <CardContent className="grid gap-4 pb-6">
           <div className="grid gap-2">
             <Label htmlFor="project-name">Project name</Label>
             <Input
@@ -95,17 +95,13 @@ export function ProjectRegistrationForm() {
             />
           </div>
           {registrationError && <p role="alert">{registrationError}</p>}
-          {registeredProject && (
-            <div>
-              <p>{registeredProject.name}</p>
-              <p>Ingestion key: {registeredProject.ingestionKey}</p>
-            </div>
-          )}
-        </CardContent>
-        <CardFooter>
-          <Button type="submit">Register project</Button>
-        </CardFooter>
-      </form>
-    </Card>
+      </CardContent>
+      <CardFooter className="m-0 justify-end gap-3 border-0 bg-transparent p-0 pt-4">
+        <DialogClose render={<Button type="button" variant="outline" />}>
+          Cancel
+        </DialogClose>
+        <Button type="submit">Register project</Button>
+      </CardFooter>
+    </form>
   );
 }

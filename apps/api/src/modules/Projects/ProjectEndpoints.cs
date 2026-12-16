@@ -9,6 +9,28 @@ public static class ProjectEndpoints
 {
     public static void MapProjectEndpoints(this WebApplication app)
     {
+        // GET - LIST PROJECTS
+        app.MapGet("/api/v1/projects", async (
+            ProjectService service,
+            CancellationToken cancellationToken) =>
+        {
+            var projects = await service.ListAsync(cancellationToken);
+
+            return Results.Ok(new
+            {
+                status = "ready",
+                projects = projects.Select(project => new
+                {
+                    project.Id,
+                    project.Name,
+                    project.Slug,
+                    project.Environment,
+                    project.HealthUrl,
+                }),
+            });
+        }).RequireAuthorization();
+
+        // POST - REGISTER PROJECT
         app.MapPost("/api/v1/projects", async (
             RegisterProjectRequest request,
             ProjectService service,
@@ -22,6 +44,10 @@ public static class ProjectEndpoints
             catch (InvalidProjectSlugException)
             {
                 return Results.BadRequest(new { error = "A valid project slug is required." });
+            }
+            catch (InvalidHealthUrlException)
+            {
+                return Results.BadRequest(new { error = "The health URL must be an absolute HTTPS URL." });
             }
             catch (DuplicateProjectSlugException)
             {

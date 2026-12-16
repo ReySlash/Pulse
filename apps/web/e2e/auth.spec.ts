@@ -30,13 +30,13 @@ test("unauthenticated_access_shows_sign_in", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Pulse overview" })).not.toBeVisible();
 });
 
-test("unauthenticated_request_to_overview_is_rejected", async ({ request }) => {
-  const response = await request.get("http://127.0.0.1:8080/api/v1/overview");
+test("unauthenticated_request_to_projects_is_rejected", async ({ request }) => {
+  const response = await request.get("http://127.0.0.1:8080/api/v1/projects");
 
   expect(response.status()).toBe(401);
 });
 
-test("authenticated_session_can_load_private_overview", async ({ request }) => {
+test("authenticated_session_can_load_private_projects", async ({ request }) => {
   const login = await request.post(
     "http://127.0.0.1:8080/api/v1/auth/login?useCookies=true",
     {
@@ -49,7 +49,7 @@ test("authenticated_session_can_load_private_overview", async ({ request }) => {
 
   expect(login.ok()).toBeTruthy();
 
-  const overview = await request.get("http://127.0.0.1:8080/api/v1/overview");
+  const overview = await request.get("http://127.0.0.1:8080/api/v1/projects");
 
   expect(overview.status()).toBe(200);
 });

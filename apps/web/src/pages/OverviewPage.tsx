@@ -1,6 +1,56 @@
-import { ProjectRegistrationForm } from "../components/projects/ProjectRegistrationForm";
+import { useEffect, useState } from "react";
+import {
+  ProjectRegistrationForm,
+  type RegisteredProject,
+} from "../components/projects/ProjectRegistrationForm";
+import { Button } from "../../components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogClose,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "../../components/ui/dialog";
+
+type Project = {
+  id: string;
+  name: string;
+  slug: string;
+  environment: string;
+  healthUrl: string;
+};
 
 export function OverviewPage() {
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [registrationOpen, setRegistrationOpen] = useState(false);
+  const [registeredProject, setRegisteredProject] =
+    useState<RegisteredProject | null>(null);
+  const [successOpen, setSuccessOpen] = useState(false);
+
+  useEffect(() => {
+    fetch("http://127.0.0.1:8080/api/v1/projects", {
+      credentials: "include",
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          return;
+        }
+
+        const result = await response.json();
+        setProjects(result.projects ?? []);
+      })
+      .catch(() => setProjects([]));
+  }, []);
+
+  function handleRegistered(project: RegisteredProject) {
+    setRegisteredProject(project);
+    setProjects((currentProjects) => [project, ...currentProjects]);
+    setRegistrationOpen(false);
+    setSuccessOpen(true);
+  }
+
   return (
     <main className="min-h-screen bg-background px-6 py-16 text-foreground">
       <section className="mx-auto max-w-5xl">
@@ -14,7 +64,72 @@ export function OverviewPage() {
           Your private operational workspace is ready. Projects and telemetry
           will appear here in the next milestones.
         </p>
-        <ProjectRegistrationForm />
+        <Dialog open={registrationOpen} onOpenChange={setRegistrationOpen}>
+          <DialogTrigger
+            render={<Button type="button">Add new project</Button>}
+          />
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Add new project</DialogTitle>
+              <DialogDescription>
+                Add a production project for monitoring.
+              </DialogDescription>
+            </DialogHeader>
+            <ProjectRegistrationForm onRegistered={handleRegistered} />
+          </DialogContent>
+        </Dialog>
+        <Dialog open={successOpen} onOpenChange={setSuccessOpen}>
+          <DialogContent className="gap-2">
+            <DialogHeader>
+              <DialogTitle>Project registered</DialogTitle>
+              <DialogDescription>
+                Save this ingestion key before closing this message.
+              </DialogDescription>
+            </DialogHeader>
+            {registeredProject && (
+              <dl className="space-y-3 rounded-lg border border-border bg-muted/30 p-4">
+                <div>
+                  <dt className="text-sm text-muted-foreground">Name</dt>
+                  <dd className="mt-1 font-medium text-foreground">
+                    {registeredProject.name}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-muted-foreground">Slug</dt>
+                  <dd className="mt-1 font-mono text-sm text-foreground">
+                    {registeredProject.slug}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-muted-foreground">
+                    Ingestion Key
+                  </dt>
+                  <dd>
+                    <code className="mt-1 block break-all font-mono text-xs text-foreground">
+                      {registeredProject.ingestionKey}
+                    </code>
+                  </dd>
+                </div>
+              </dl>
+            )}
+            <div className="flex justify-center pt-0">
+              <DialogClose render={<Button type="button" />}>OK</DialogClose>
+            </div>
+          </DialogContent>
+        </Dialog>
+        <section className="mt-10 grid gap-4">
+          {projects.map((project) => (
+            <div
+              className="rounded-2xl border border-border bg-card p-6"
+              key={project.id}
+            >
+              <p className="font-medium text-foreground">{project.name}</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {project.slug} · {project.environment}
+              </p>
+            </div>
+          ))}
+        </section>
         <div className="mt-12 grid gap-4 sm:grid-cols-3">
           {[
             ["API", "Foundation ready"],

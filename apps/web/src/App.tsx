@@ -10,12 +10,14 @@ import {
 } from "../components/ui/card";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
+import { Eye, EyeOff } from "lucide-react";
 
 function App() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [signedIn, setSignedIn] = useState(false);
   const [loginError, setLoginError] = useState("");
+  const [viewPassword, setViewPassword] = useState(false);
 
   useEffect(() => {
     fetch("http://127.0.0.1:8080/api/v1/overview", {
@@ -61,15 +63,7 @@ function App() {
           </CardHeader>
           <form onSubmit={signIn}>
             <CardContent>
-              {loginError && (
-                <p
-                  role="alert"
-                  className="text-sm text-destructive w-full text-center"
-                >
-                  {loginError}
-                </p>
-              )}
-              <div className="flex flex-col gap-6">
+              <div className="flex flex-col gap-4 p-2">
                 <div className="grid gap-2">
                   <Label htmlFor="email">Email</Label>
                   <Input
@@ -79,17 +73,38 @@ function App() {
                     required
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
+                    className="w-9/10"
                   />
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="password">Password</Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                  />
+                  <div className="flex gap-1/2">
+                    <Input
+                      id="password"
+                      type={viewPassword ? "text" : "password"}
+                      required
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                      className="w-9/10"
+                    />
+                    <Button
+                      variant="link"
+                      type="button"
+                      onClick={() => setViewPassword(!viewPassword)}
+                    >
+                      {viewPassword ? <EyeOff /> : <Eye />}
+                    </Button>
+                  </div>
+                </div>
+                <div className="h-4">
+                  {loginError && (
+                    <p
+                      role="alert"
+                      className="text-lg text-destructive w-full text-center"
+                    >
+                      {loginError}
+                    </p>
+                  )}
                 </div>
               </div>
             </CardContent>

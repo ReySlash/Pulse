@@ -30,13 +30,15 @@ function App() {
     setLoginError("");
 
     try {
-      const response = await fetch("http://127.0.0.1:8080/api/v1/auth/login?useCookies=true", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ email, password }),
-      });
-
+      const response = await fetch(
+        "http://127.0.0.1:8080/api/v1/auth/login?useCookies=true",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ email, password }),
+        },
+      );
       if (response.ok) {
         setSignedIn(true);
       } else {
@@ -59,7 +61,14 @@ function App() {
           </CardHeader>
           <form onSubmit={signIn}>
             <CardContent>
-              {loginError && <p role="alert">{loginError}</p>}
+              {loginError && (
+                <p
+                  role="alert"
+                  className="text-sm text-destructive w-full text-center"
+                >
+                  {loginError}
+                </p>
+              )}
               <div className="flex flex-col gap-6">
                 <div className="grid gap-2">
                   <Label htmlFor="email">Email</Label>

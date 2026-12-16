@@ -59,5 +59,3 @@ app.MapAuthController();
 app.MapSystemEndpoints();
 
 app.Run();
-
-public partial class Program;

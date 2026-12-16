@@ -22,6 +22,7 @@ obj/
 # Local test and coverage output
 coverage/
 TestResults/
+test-results/
 
 # Postgres data directory
 data/

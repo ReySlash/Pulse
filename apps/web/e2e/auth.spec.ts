@@ -75,6 +75,19 @@ test("invalid_credentials_show_login_error", async ({ page }) => {
   await expect(page.getByText("Invalid email or password.")).toBeVisible();
 });
 
+test("server_error_shows_service_unavailable", async ({ page }) => {
+  await page.route("**/api/v1/auth/login?useCookies=true", async (route) => {
+    await route.fulfill({ status: 503 });
+  });
+
+  await page.goto("http://127.0.0.1:5173/");
+  await page.getByLabel("Email").fill("owner@example.test");
+  await page.getByLabel("Password").fill("pulse-test-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+
+  await expect(page.getByText("Service is temporarily unavailable.")).toBeVisible();
+});
+
 test("identity_login_uses_secure_session_cookie", async ({ request }) => {
   const response = await request.post(
     "http://127.0.0.1:8080/api/v1/auth/login?useCookies=true",

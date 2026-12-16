@@ -43,11 +43,13 @@ function App() {
       );
       if (response.ok) {
         setSignedIn(true);
+      } else if (response.status >= 500) {
+        setLoginError("Service is temporarily unavailable.");
       } else {
         setLoginError("Invalid email or password.");
       }
     } catch {
-      setLoginError("Invalid email or password.");
+      setLoginError("Service is temporarily unavailable.");
     }
   }
 

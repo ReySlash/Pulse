@@ -4,6 +4,9 @@ using Microsoft.EntityFrameworkCore;
 using api.src.Modules;
 using api.src.Modules.Auth.Entities;
 using api.src.Modules.Auth;
+using api.src.Modules.Projects;
+using api.src.Modules.Projects.Repositories;
+using api.src.Modules.Projects.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -41,6 +44,9 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddAuthorization();
+builder.Services.AddScoped<ProjectService>();
+builder.Services.AddScoped<ProjectRepository>();
+builder.Services.AddSingleton<IngestionKeyService>();
 
 var app = builder.Build();
 
@@ -58,5 +64,6 @@ app.UseAuthorization();
 // Map controllers
 app.MapAuthController();
 app.MapSystemEndpoints();
+app.MapProjectEndpoints();
 
 app.Run();

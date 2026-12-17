@@ -1,6 +1,5 @@
 using api.src.Modules.Projects.DTOs;
 using api.src.Modules.Projects.Entities;
-using api.src.Modules.Projects.Exceptions;
 using api.src.Modules.Projects.Repositories;
 using api.src.Modules.Projects.ValueObjects;
 

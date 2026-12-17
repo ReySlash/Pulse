@@ -1,7 +1,6 @@
 using api.src.Modules.Projects.DTOs;
 using api.src.Modules.Projects.Exceptions;
 using api.src.Modules.Projects.Services;
-using api.src.Modules.Projects.ValueObjects;
 
 namespace api.src.Modules.Projects;
 

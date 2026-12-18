@@ -1,6 +1,6 @@
 # Pulse current state
 
-Last reviewed: 2026-12-17
+Last reviewed: 2026-12-18
 
 This is a concise implementation map for the current rewrite. Product scope and
 acceptance criteria remain in `docs/product/` and GitHub Issues; this document
@@ -8,13 +8,13 @@ should describe the code as it exists, not become a second requirements document
 
 ## Product status
 
-Pulse is a private, single-owner operations dashboard. The current vertical slice
-covers authentication, the overview page, and registering production projects.
-Registered projects remain visible after a page reload.
+Pulse is a private, single-owner operations dashboard. The current vertical slices
+cover authentication, registering production projects, and receiving Kinetiq
+request telemetry. Registered projects remain visible after a page reload.
 
-The next monitoring capabilities—telemetry ingestion, availability history,
-request performance, and exception reporting—are planned product scope but are
-not implemented in this slice.
+The next monitoring capabilities—request performance presentation, availability
+history, and exception reporting—are planned product scope but are not implemented
+in this slice.
 
 ## Repository shape
 
@@ -53,6 +53,20 @@ opens a separate confirmation modal showing the project name, slug, and one-time
 ingestion key. The project list is refreshed and the confirmation modal can be
 closed with `OK` or the close control.
 
+### Request telemetry ingestion
+
+- `POST /api/v1/ingestion/requests` accepts request events authenticated with the
+  `X-Ingestion-Key` header.
+- Events contain a timestamp, route template, HTTP status, duration, and
+  environment, and are persisted against the project associated with the key.
+- Invalid or malformed events return HTTP 400; unknown or revoked keys return
+  HTTP 401.
+- `POST /api/v1/projects/{projectId}/ingestion-key/rotate` lets the authenticated
+  owner replace a project's ingestion key. The previous key is invalidated and the
+  replacement is returned once.
+- Request events are stored in PostgreSQL. Retention and metric aggregation are
+  not implemented yet.
+
 ## Architecture decisions
 
 - Keep the implementation as a minimal API and evolve the structure from real
@@ -65,6 +79,11 @@ closed with `OK` or the close control.
   or cannot be expressed reliably by annotations.
 - Enforce slug uniqueness in both the database and the API's exception mapping.
 - Store ingestion-key hashes and never expose the raw key again after registration.
+- Authenticate ingestion requests with hashed project keys and resolve the target
+  project from the supplied key rather than trusting a project identifier in the
+  event payload.
+- Keep ingestion HTTP DTOs in `Modules/Ingestion/DTOs` and request-event persistence
+  in `Modules/Ingestion`.
 - Use PostgreSQL through Entity Framework Core migrations. The database is the
   source of persistence state; migrations describe the schema changes.
 - Keep the frontend split into pages and focused components, with project
@@ -90,19 +109,19 @@ local API, and the API uses the development PostgreSQL database.
 
 ## Pending product areas
 
-The approved MVP still includes the Kinetiq telemetry integration, health probes,
-availability and incident history, request metrics, grouped exceptions, and the
-related retention and ingestion contracts. Their detailed behavior remains
+The approved MVP still includes the Kinetiq sender integration, health probes,
+availability and incident history, request metrics, grouped exceptions, and raw
+telemetry retention. Their detailed behavior remains
 governed by the story stack and should be implemented one vertical slice at a
 time.
 
 Decisions still intentionally open include owner account recovery, telemetry
-contract details, metric aggregation and time ranges, incident thresholds, raw
-event retention operations, and exception-detail navigation.
+delivery behavior when Pulse is unavailable, metric aggregation and time ranges,
+incident thresholds, raw event retention operations, and exception-detail
+navigation.
 
 ## Branch and delivery notes
 
-The rewrite branch currently contains the project-registration story and its test
-coverage. `main` and `preview` have been updated to the same implementation tree;
-the branches may have different merge-history commits. Do not force-push or
-rewrite either shared branch.
+The current story branch contains the project-registration and telemetry-ingestion
+stories and their API test coverage. `main` and `preview` contain the earlier
+project-registration implementation. Do not force-push or rewrite shared branches.

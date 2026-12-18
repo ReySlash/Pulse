@@ -190,6 +190,9 @@ jobs:
       - name: Add .NET global tools to PATH
         run: echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
 
+      - name: Restore API dependencies
+        run: dotnet restore apps/api/api.csproj
+
       - name: Apply database migrations
         run: dotnet ef database update --project apps/api --startup-project apps/api
 

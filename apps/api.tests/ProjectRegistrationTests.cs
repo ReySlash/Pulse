@@ -1,5 +1,7 @@
 using api.src.Infrastructure.Persistence;
 using api.src.Modules.Auth.Entities;
+using api.src.Modules.Projects.DTOs;
+using api.src.Modules.Projects.Services;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -807,24 +809,35 @@ public sealed class RunningDatabaseApiFactory : WebApplicationFactory<Program>
         using var scope = Services.CreateScope();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<UserModel>>();
 
-        if (await userManager.FindByEmailAsync("owner@example.test") is not null)
+        if (await userManager.FindByEmailAsync("owner@example.test") is null)
         {
-            return;
+            var result = await userManager.CreateAsync(
+                new UserModel
+                {
+                    UserName = "owner@example.test",
+                    Email = "owner@example.test",
+                    EmailConfirmed = true,
+                },
+                "pulse-test-password");
+
+            if (!result.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    string.Join("; ", result.Errors.Select(error => error.Description)));
+            }
         }
 
-        var result = await userManager.CreateAsync(
-            new UserModel
-            {
-                UserName = "owner@example.test",
-                Email = "owner@example.test",
-                EmailConfirmed = true,
-            },
-            "pulse-test-password");
-
-        if (!result.Succeeded)
+        var projectService = scope.ServiceProvider.GetRequiredService<ProjectService>();
+        if ((await projectService.ListAsync(CancellationToken.None))
+            .All(project => project.Slug != "kinetiq"))
         {
-            throw new InvalidOperationException(
-                string.Join("; ", result.Errors.Select(error => error.Description)));
+            await projectService.RegisterAsync(
+                new RegisterProjectRequestDto(
+                    "Kinetiq",
+                    "production",
+                    "https://kinetiq.example/health",
+                    "kinetiq"),
+                CancellationToken.None);
         }
     }
 

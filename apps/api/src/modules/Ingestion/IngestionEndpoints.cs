@@ -9,7 +9,7 @@ namespace api.src.Modules.Ingestion;
 public static class IngestionEndpoints
 {
     public static void MapIngestionEndpoints(this WebApplication app)
-    {   
+    {
         // Create a new ingestion request
         app.MapPost(
             "/api/v1/ingestion/requests",

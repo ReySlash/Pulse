@@ -11,14 +11,22 @@ public sealed class ProjectMetricsService(RequestEventRepository requestEventRep
         string range,
         CancellationToken cancellationToken)
     {
-        if (range != "24h")
+        var lookback = range switch
+        {
+            "24h" => TimeSpan.FromHours(24),
+            "7d" => TimeSpan.FromDays(7),
+            "30d" => TimeSpan.FromDays(30),
+            _ => (TimeSpan?)null,
+        };
+
+        if (lookback is null)
         {
             return null;
         }
 
         var requestEvents = await _requestEventRepository.ListSinceAsync(
             projectId,
-            DateTimeOffset.UtcNow.AddHours(-24),
+            DateTimeOffset.UtcNow.Subtract(lookback.Value),
             cancellationToken);
 
         if (requestEvents.Count == 0)

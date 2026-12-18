@@ -1,4 +1,5 @@
 using api.src.Infrastructure.Persistence;
+using api.src.Modules.Auth.Entities;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -7,11 +8,12 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 using Xunit;
 
 namespace api.tests;
 
-public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiFactory>
+public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiFactory>, IAsyncLifetime
 {
     private readonly HttpClient client;
     private readonly RunningDatabaseApiFactory factory;
@@ -23,6 +25,16 @@ public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiF
         {
             BaseAddress = new Uri("https://localhost"),
         });
+    }
+
+    public Task InitializeAsync()
+    {
+        return factory.SeedOwnerAsync();
+    }
+
+    public Task DisposeAsync()
+    {
+        return Task.CompletedTask;
     }
 
     [Fact]
@@ -649,6 +661,32 @@ public sealed record RotateIngestionKeyResponseDto(string IngestionKey);
 
 public sealed class RunningDatabaseApiFactory : WebApplicationFactory<Program>
 {
+    public async Task SeedOwnerAsync()
+    {
+        using var scope = Services.CreateScope();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<UserModel>>();
+
+        if (await userManager.FindByEmailAsync("owner@example.test") is not null)
+        {
+            return;
+        }
+
+        var result = await userManager.CreateAsync(
+            new UserModel
+            {
+                UserName = "owner@example.test",
+                Email = "owner@example.test",
+                EmailConfirmed = true,
+            },
+            "pulse-test-password");
+
+        if (!result.Succeeded)
+        {
+            throw new InvalidOperationException(
+                string.Join("; ", result.Errors.Select(error => error.Description)));
+        }
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");

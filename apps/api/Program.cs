@@ -48,6 +48,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<ProjectService>();
+builder.Services.AddScoped<ProjectMetricsService>();
 builder.Services.AddScoped<ProjectRepository>();
 builder.Services.AddScoped<RequestEventRepository>();
 builder.Services.AddSingleton<IngestionKeyService>();

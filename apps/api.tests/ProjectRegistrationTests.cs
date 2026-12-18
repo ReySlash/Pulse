@@ -649,6 +649,74 @@ public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiF
 
         Assert.Equal(1, persistedCount);
     }
+
+    [Fact]
+    public async Task metrics_return_expected_values_for_a_populated_time_range()
+    {
+        var suffix = Guid.NewGuid().ToString("N");
+        var now = DateTimeOffset.UtcNow;
+
+        var login = await client.PostAsJsonAsync(
+            "/api/v1/auth/login?useCookies=true",
+            new { email = "owner@example.test", password = "pulse-test-password" });
+
+        Assert.True(login.IsSuccessStatusCode, $"Login status: {login.StatusCode}");
+
+        var registration = await client.PostAsJsonAsync(
+            "/api/v1/projects",
+            new
+            {
+                name = $"Kinetiq {suffix}",
+                environment = "production",
+                healthUrl = "https://kinetiq.example/health",
+            });
+
+        Assert.Equal(HttpStatusCode.Created, registration.StatusCode);
+
+        var registeredProject = await registration.Content
+            .ReadFromJsonAsync<RegisterProjectDetailsResponseDto>();
+        var events = new[]
+        {
+            new { timestamp = now.AddHours(-1), statusCode = 200, durationMs = 100 },
+            new { timestamp = now.AddHours(-2), statusCode = 500, durationMs = 200 },
+            new { timestamp = now.AddHours(-3), statusCode = 503, durationMs = 300 },
+            new { timestamp = now.AddHours(-4), statusCode = 404, durationMs = 400 },
+        };
+
+        foreach (var telemetry in events)
+        {
+            using var ingestionRequest = new HttpRequestMessage(
+                HttpMethod.Post,
+                "/api/v1/ingestion/requests")
+            {
+                Content = JsonContent.Create(new
+                {
+                    telemetry.timestamp,
+                    routeTemplate = "/orders/:id",
+                    telemetry.statusCode,
+                    telemetry.durationMs,
+                    environment = "production",
+                }),
+            };
+            ingestionRequest.Headers.Add("X-Ingestion-Key", registeredProject!.IngestionKey);
+
+            var ingestionResponse = await client.SendAsync(ingestionRequest);
+
+            Assert.Equal(HttpStatusCode.Accepted, ingestionResponse.StatusCode);
+        }
+
+        var response = await client.GetAsync(
+            $"/api/v1/projects/{registeredProject.Id}/metrics?range=24h");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        using var metrics = await response.Content.ReadFromJsonAsync<JsonDocument>();
+        var root = metrics!.RootElement;
+
+        Assert.Equal(4, root.GetProperty("requestVolume").GetInt32());
+        Assert.Equal(0.5, root.GetProperty("errorRate").GetDouble());
+        Assert.Equal(400, root.GetProperty("p95Duration").GetDouble());
+    }
 }
 
 public sealed record RegisterProjectResponseDto(string Slug);

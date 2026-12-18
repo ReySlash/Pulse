@@ -164,7 +164,7 @@ export function OverviewPage() {
               </select>
             </label>
           </div>
-          {metrics ? (
+          {metrics && metrics.requestVolume > 0 ? (
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
               <div className="rounded-xl border border-border p-4">
                 <p className="text-sm text-muted-foreground">Request volume</p>

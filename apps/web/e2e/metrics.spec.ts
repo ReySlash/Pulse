@@ -1,0 +1,54 @@
+import { expect, test } from "@playwright/test";
+
+test("overview_displays_metrics_for_the_selected_time_range", async ({ page }) => {
+  const suffix = `metrics-e2e-${Date.now()}`;
+  const now = new Date();
+
+  await page.goto("http://127.0.0.1:5173/");
+  await page.getByLabel("Email").fill(process.env.PULSE_TEST_EMAIL ?? "owner@example.test");
+  await page.getByLabel("Password").fill(process.env.PULSE_TEST_PASSWORD ?? "pulse-test-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { name: "Pulse overview" })).toBeVisible();
+
+  const registration = await page.request.post("http://127.0.0.1:8080/api/v1/projects", {
+    data: {
+      name: `000 Metrics ${suffix}`,
+      slug: suffix,
+      environment: "production",
+      healthUrl: "https://kinetiq.example/health",
+    },
+  });
+  expect(registration.status()).toBe(201);
+
+  const project = await registration.json();
+  for (const telemetry of [
+    { timestamp: now.toISOString(), statusCode: 200, durationMs: 100 },
+    {
+      timestamp: new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+      statusCode: 500,
+      durationMs: 200,
+    },
+  ]) {
+    const ingestion = await page.request.post(
+      "http://127.0.0.1:8080/api/v1/ingestion/requests",
+      {
+        headers: { "X-Ingestion-Key": project.ingestionKey },
+        data: {
+          ...telemetry,
+          routeTemplate: "/orders/:id",
+          environment: "production",
+        },
+      },
+    );
+    expect(ingestion.status()).toBe(202);
+  }
+
+  await page.reload();
+  await expect(page.getByText("Request volume")).toBeVisible();
+  await expect(page.getByText("Request volume").locator("..")).toContainText("1");
+
+  await page.getByLabel("Metrics time range").selectOption("7d");
+
+  await expect(page.getByText("Request volume").locator("..")).toContainText("2");
+  await expect(page.getByText("5xx error rate").locator("..")).toContainText("0.5");
+});

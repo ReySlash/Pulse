@@ -31,7 +31,7 @@ public sealed class ProjectService(
     }
 
     public async Task<ProjectRegistrationResult> RegisterAsync(
-        RegisterProjectRequest request,
+        RegisterProjectRequestDto request,
         CancellationToken cancellationToken)
     {
         var slug = ProjectSlug.Create(request.Slug, request.Name);

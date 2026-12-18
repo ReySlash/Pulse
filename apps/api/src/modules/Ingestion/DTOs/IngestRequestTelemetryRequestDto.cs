@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace api.src.Modules.Ingestion.DTOs;
 
-public sealed record RequestTelemetryEvent(
+public sealed record IngestRequestTelemetryRequestDto(
     [property: Required] DateTimeOffset? Timestamp,
     [property: Required, StringLength(2048)] string? RouteTemplate,
     [property: Required, Range(100, 599)] int? StatusCode,

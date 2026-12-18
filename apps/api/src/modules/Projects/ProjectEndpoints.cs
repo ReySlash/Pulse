@@ -47,7 +47,7 @@ public static class ProjectEndpoints
 
         // POST - REGISTER PROJECT
         app.MapPost("/api/v1/projects", async (
-            RegisterProjectRequest request,
+            RegisterProjectRequestDto request,
             ProjectService service,
             CancellationToken cancellationToken) =>
         {
@@ -71,7 +71,7 @@ public static class ProjectEndpoints
 
             return Results.Created(
                 $"/api/v1/projects/{registration.Project.Id}",
-                new RegisterProjectResponse(
+                new RegisterProjectResponseDto(
                     registration.Project.Id,
                     registration.Project.Name,
                     registration.Project.Slug,

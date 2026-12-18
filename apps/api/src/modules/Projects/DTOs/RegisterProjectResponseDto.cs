@@ -1,6 +1,6 @@
 namespace api.src.Modules.Projects.DTOs;
 
-public sealed record RegisterProjectResponse(
+public sealed record RegisterProjectResponseDto(
     Guid Id,
     string Name,
     string Slug,

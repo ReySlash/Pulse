@@ -47,7 +47,7 @@ public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiF
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
-        var project = await response.Content.ReadFromJsonAsync<RegisterProjectResponse>();
+        var project = await response.Content.ReadFromJsonAsync<RegisterProjectResponseDto>();
 
         Assert.Equal($"kinetiq-{suffix}", project?.Slug);
     }
@@ -97,7 +97,7 @@ public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiF
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
-        var project = await response.Content.ReadFromJsonAsync<RegisterProjectResponse>();
+        var project = await response.Content.ReadFromJsonAsync<RegisterProjectResponseDto>();
 
         Assert.Equal(slug, project?.Slug);
     }
@@ -280,7 +280,7 @@ public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiF
         Assert.Equal(HttpStatusCode.Created, registration.StatusCode);
 
         var registeredProject = await registration.Content
-            .ReadFromJsonAsync<RegisteredProjectResponse>();
+            .ReadFromJsonAsync<RegisterProjectKeyResponseDto>();
 
         using var ingestionRequest = new HttpRequestMessage(
             HttpMethod.Post,
@@ -325,7 +325,7 @@ public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiF
         Assert.Equal(HttpStatusCode.Created, registration.StatusCode);
 
         var registeredProject = await registration.Content
-            .ReadFromJsonAsync<RegisteredProjectResponse>();
+            .ReadFromJsonAsync<RegisterProjectKeyResponseDto>();
 
         using var ingestionRequest = new HttpRequestMessage(
             HttpMethod.Post,
@@ -369,7 +369,7 @@ public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiF
         Assert.Equal(HttpStatusCode.Created, registration.StatusCode);
 
         var registeredProject = await registration.Content
-            .ReadFromJsonAsync<RegisteredProjectResponse>();
+            .ReadFromJsonAsync<RegisterProjectKeyResponseDto>();
 
         using var ingestionRequest = new HttpRequestMessage(
             HttpMethod.Post,
@@ -414,7 +414,7 @@ public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiF
         Assert.Equal(HttpStatusCode.Created, registration.StatusCode);
 
         var registeredProject = await registration.Content
-            .ReadFromJsonAsync<RegisteredProjectResponse>();
+            .ReadFromJsonAsync<RegisterProjectKeyResponseDto>();
 
         using var ingestionRequest = new HttpRequestMessage(
             HttpMethod.Post,
@@ -501,7 +501,7 @@ public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiF
         Assert.Equal(HttpStatusCode.Created, registration.StatusCode);
 
         var registeredProject = await registration.Content
-            .ReadFromJsonAsync<RegisteredProjectDetailsResponse>();
+            .ReadFromJsonAsync<RegisterProjectDetailsResponseDto>();
 
         var replacement = await client.PostAsync(
             $"/api/v1/projects/{registeredProject!.Id}/ingestion-key/rotate",
@@ -552,7 +552,7 @@ public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiF
         Assert.Equal(HttpStatusCode.Created, registration.StatusCode);
 
         var registeredProject = await registration.Content
-            .ReadFromJsonAsync<RegisteredProjectDetailsResponse>();
+            .ReadFromJsonAsync<RegisterProjectDetailsResponseDto>();
 
         var replacement = await client.PostAsync(
             $"/api/v1/projects/{registeredProject!.Id}/ingestion-key/rotate",
@@ -561,7 +561,7 @@ public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiF
         Assert.True(replacement.IsSuccessStatusCode, $"Rotation status: {replacement.StatusCode}");
 
         var replacementKey = await replacement.Content
-            .ReadFromJsonAsync<RotatedIngestionKeyResponse>();
+            .ReadFromJsonAsync<RotateIngestionKeyResponseDto>();
 
         using var ingestionRequest = new HttpRequestMessage(
             HttpMethod.Post,
@@ -606,7 +606,7 @@ public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiF
         Assert.Equal(HttpStatusCode.Created, registration.StatusCode);
 
         var registeredProject = await registration.Content
-            .ReadFromJsonAsync<RegisteredProjectDetailsResponse>();
+            .ReadFromJsonAsync<RegisterProjectDetailsResponseDto>();
         var routeTemplate = $"/orders/{suffix}";
 
         using var ingestionRequest = new HttpRequestMessage(
@@ -639,13 +639,13 @@ public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiF
     }
 }
 
-public sealed record RegisterProjectResponse(string Slug);
+public sealed record RegisterProjectResponseDto(string Slug);
 
-public sealed record RegisteredProjectResponse(string IngestionKey);
+public sealed record RegisterProjectKeyResponseDto(string IngestionKey);
 
-public sealed record RegisteredProjectDetailsResponse(Guid Id, string IngestionKey);
+public sealed record RegisterProjectDetailsResponseDto(Guid Id, string IngestionKey);
 
-public sealed record RotatedIngestionKeyResponse(string IngestionKey);
+public sealed record RotateIngestionKeyResponseDto(string IngestionKey);
 
 public sealed class RunningDatabaseApiFactory : WebApplicationFactory<Program>
 {

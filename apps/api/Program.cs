@@ -6,6 +6,7 @@ using api.src.Modules.Auth.Entities;
 using api.src.Modules.Auth;
 using api.src.Modules.Projects;
 using api.src.Modules.Ingestion;
+using api.src.Modules.Ingestion.Repositories;
 using api.src.Modules.Projects.Repositories;
 using api.src.Modules.Projects.Services;
 
@@ -48,6 +49,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<ProjectService>();
 builder.Services.AddScoped<ProjectRepository>();
+builder.Services.AddScoped<RequestEventRepository>();
 builder.Services.AddSingleton<IngestionKeyService>();
 
 var app = builder.Build();

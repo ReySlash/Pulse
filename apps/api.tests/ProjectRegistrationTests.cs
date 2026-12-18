@@ -1,9 +1,12 @@
+using api.src.Infrastructure.Persistence;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 namespace api.tests;
@@ -11,9 +14,11 @@ namespace api.tests;
 public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiFactory>
 {
     private readonly HttpClient client;
+    private readonly RunningDatabaseApiFactory factory;
 
     public ProjectRegistrationTests(RunningDatabaseApiFactory factory)
     {
+        this.factory = factory;
         client = factory.CreateClient(new WebApplicationFactoryClientOptions
         {
             BaseAddress = new Uri("https://localhost"),
@@ -576,6 +581,61 @@ public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiF
         var response = await client.SendAsync(ingestionRequest);
 
         Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ingestion_persists_a_valid_request_event()
+    {
+        var suffix = Guid.NewGuid().ToString("N");
+
+        var login = await client.PostAsJsonAsync(
+            "/api/v1/auth/login?useCookies=true",
+            new { email = "owner@example.test", password = "pulse-test-password" });
+
+        Assert.True(login.IsSuccessStatusCode, $"Login status: {login.StatusCode}");
+
+        var registration = await client.PostAsJsonAsync(
+            "/api/v1/projects",
+            new
+            {
+                name = $"Kinetiq {suffix}",
+                environment = "production",
+                healthUrl = "https://kinetiq.example/health",
+            });
+
+        Assert.Equal(HttpStatusCode.Created, registration.StatusCode);
+
+        var registeredProject = await registration.Content
+            .ReadFromJsonAsync<RegisteredProjectDetailsResponse>();
+        var routeTemplate = $"/orders/{suffix}";
+
+        using var ingestionRequest = new HttpRequestMessage(
+            HttpMethod.Post,
+            "/api/v1/ingestion/requests")
+        {
+            Content = JsonContent.Create(new
+            {
+                timestamp = DateTimeOffset.UtcNow,
+                routeTemplate,
+                statusCode = 200,
+                durationMs = 42,
+                environment = "production",
+            }),
+        };
+        ingestionRequest.Headers.Add("X-Ingestion-Key", registeredProject!.IngestionKey);
+
+        var response = await client.SendAsync(ingestionRequest);
+
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PulseDbContext>();
+        var persistedCount = await db.Database.SqlQueryRaw<int>(
+                "SELECT COUNT(*)::int AS \"Value\" FROM \"RequestEvents\" WHERE \"RouteTemplate\" = {0}",
+                routeTemplate)
+            .SingleAsync();
+
+        Assert.Equal(1, persistedCount);
     }
 }
 

@@ -7,7 +7,8 @@ namespace api.src.Modules.Ingestion;
 public static class IngestionEndpoints
 {
     public static void MapIngestionEndpoints(this WebApplication app)
-    {
+    {   
+        // Create a new ingestion request
         app.MapPost(
             "/api/v1/ingestion/requests",
             async (
@@ -25,7 +26,7 @@ public static class IngestionEndpoints
 
                 var projects = await projectRepository.ListAsync(cancellationToken);
                 var keyMatchesProject = projects.Any(project =>
-                    ingestionKeyService.Verify(project, rawKey!));
+                    ingestionKeyService.Verify(project.IngestionKeyHash, rawKey!));
 
                 return keyMatchesProject
                     ? Results.Accepted()

@@ -472,11 +472,64 @@ public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiF
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
+
+    [Fact]
+    public async Task replacing_an_ingestion_key_invalidates_the_previous_key()
+    {
+        var suffix = Guid.NewGuid().ToString("N");
+
+        var login = await client.PostAsJsonAsync(
+            "/api/v1/auth/login?useCookies=true",
+            new { email = "owner@example.test", password = "pulse-test-password" });
+
+        Assert.True(login.IsSuccessStatusCode, $"Login status: {login.StatusCode}");
+
+        var registration = await client.PostAsJsonAsync(
+            "/api/v1/projects",
+            new
+            {
+                name = $"Kinetiq {suffix}",
+                environment = "production",
+                healthUrl = "https://kinetiq.example/health",
+            });
+
+        Assert.Equal(HttpStatusCode.Created, registration.StatusCode);
+
+        var registeredProject = await registration.Content
+            .ReadFromJsonAsync<RegisteredProjectDetailsResponse>();
+
+        var replacement = await client.PostAsync(
+            $"/api/v1/projects/{registeredProject!.Id}/ingestion-key/rotate",
+            content: null);
+
+        Assert.True(replacement.IsSuccessStatusCode, $"Rotation status: {replacement.StatusCode}");
+
+        using var ingestionRequest = new HttpRequestMessage(
+            HttpMethod.Post,
+            "/api/v1/ingestion/requests")
+        {
+            Content = JsonContent.Create(new
+            {
+                timestamp = DateTimeOffset.UtcNow,
+                routeTemplate = "/orders/:id",
+                statusCode = 200,
+                durationMs = 42,
+                environment = "production",
+            }),
+        };
+        ingestionRequest.Headers.Add("X-Ingestion-Key", registeredProject.IngestionKey);
+
+        var response = await client.SendAsync(ingestionRequest);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
 }
 
 public sealed record RegisterProjectResponse(string Slug);
 
 public sealed record RegisteredProjectResponse(string IngestionKey);
+
+public sealed record RegisteredProjectDetailsResponse(Guid Id, string IngestionKey);
 
 public sealed class RunningDatabaseApiFactory : WebApplicationFactory<Program>
 {

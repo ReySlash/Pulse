@@ -29,6 +29,22 @@ public static class ProjectEndpoints
             });
         }).RequireAuthorization();
 
+        app.MapPost(
+            "/api/v1/projects/{projectId:guid}/ingestion-key/rotate",
+            async (
+                Guid projectId,
+                ProjectService service,
+                CancellationToken cancellationToken) =>
+            {
+                var rotation = await service.RotateIngestionKeyAsync(
+                    projectId,
+                    cancellationToken);
+
+                return rotation is null
+                    ? Results.NotFound()
+                    : Results.Ok(new { ingestionKey = rotation });
+            }).RequireAuthorization();
+
         // POST - REGISTER PROJECT
         app.MapPost("/api/v1/projects", async (
             RegisterProjectRequest request,

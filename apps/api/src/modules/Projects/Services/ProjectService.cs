@@ -17,6 +17,19 @@ public sealed class ProjectService(
         return _projectRepository.ListAsync(cancellationToken);
     }
 
+    public async Task<string?> RotateIngestionKeyAsync(
+        Guid projectId,
+        CancellationToken cancellationToken)
+    {
+        GeneratedIngestionKey ingestionKey = _ingestionKeyService.Generate();
+        bool updated = await _projectRepository.RotateIngestionKeyAsync(
+            projectId,
+            ingestionKey.Hash,
+            cancellationToken);
+
+        return updated ? ingestionKey.RawKey : null;
+    }
+
     public async Task<ProjectRegistrationResult> RegisterAsync(
         RegisterProjectRequest request,
         CancellationToken cancellationToken)
@@ -35,7 +48,7 @@ public sealed class ProjectService(
             CreatedAt = DateTimeOffset.UtcNow,
         };
 
-        var ingestionKey = _ingestionKeyService.Generate(project);
+        var ingestionKey = _ingestionKeyService.Generate();
         project.IngestionKeyHash = ingestionKey.Hash;
 
         await _projectRepository.AddAsync(project, cancellationToken);

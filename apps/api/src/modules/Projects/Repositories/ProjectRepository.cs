@@ -16,6 +16,22 @@ public sealed class ProjectRepository(PulseDbContext db)
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<bool> RotateIngestionKeyAsync(
+        Guid projectId,
+        string ingestionKeyHash,
+        CancellationToken cancellationToken)
+    {
+        var affectedRows = await db.Projects
+            .Where(project => project.Id == projectId)
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(
+                    project => project.IngestionKeyHash,
+                    ingestionKeyHash),
+                cancellationToken);
+
+        return affectedRows > 0;
+    }
+
     public async Task AddAsync(ProjectModel project, CancellationToken cancellationToken)
     {
         db.Projects.Add(project);

@@ -1,23 +1,23 @@
 using System.Security.Cryptography;
-using api.src.Modules.Projects.Entities;
 using Microsoft.AspNetCore.Identity;
 
 namespace api.src.Modules.Projects.Services;
 
 public sealed class IngestionKeyService
 {
-    public GeneratedIngestionKey Generate(ProjectModel project)
+    private readonly PasswordHasher<object> passwordHasher = new();
+
+    public GeneratedIngestionKey Generate()
     {
-        var rawKey = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-        var hash = new PasswordHasher<ProjectModel>().HashPassword(project, rawKey);
+        string rawKey = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+        string hash = passwordHasher.HashPassword(new object(), rawKey);
 
         return new GeneratedIngestionKey(rawKey, hash);
     }
 
-    public bool Verify(ProjectModel project, string rawKey)
+    public bool Verify(string hash, string rawKey)
     {
-        var result = new PasswordHasher<ProjectModel>()
-            .VerifyHashedPassword(project, project.IngestionKeyHash, rawKey);
+        PasswordVerificationResult result = passwordHasher.VerifyHashedPassword(new object(), hash, rawKey);
 
         return result is PasswordVerificationResult.Success
             or PasswordVerificationResult.SuccessRehashNeeded;

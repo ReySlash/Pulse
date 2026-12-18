@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using api.src.Modules.Auth.Entities;
+using api.src.Modules.Ingestion.Entities;
 using api.src.Modules.Projects.Entities;
 
 namespace api.src.Infrastructure.Persistence;
@@ -9,6 +10,7 @@ public sealed class PulseDbContext(DbContextOptions<PulseDbContext> options)
     : IdentityDbContext<UserModel>(options)
 {
     public DbSet<ProjectModel> Projects => Set<ProjectModel>();
+    public DbSet<RequestEventModel> RequestEvents => Set<RequestEventModel>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -24,6 +26,25 @@ public sealed class PulseDbContext(DbContextOptions<PulseDbContext> options)
             entity.Property(project => project.IngestionKeyHash).HasMaxLength(256).IsRequired();
             entity.Property(project => project.CreatedAt).IsRequired();
             entity.HasIndex(project => project.Slug).IsUnique();
+        });
+
+        builder.Entity<RequestEventModel>(entity =>
+        {
+            entity.HasKey(requestEvent => requestEvent.Id);
+            entity.Property(requestEvent => requestEvent.RouteTemplate)
+                .HasMaxLength(2048)
+                .IsRequired();
+            entity.Property(requestEvent => requestEvent.Environment)
+                .HasMaxLength(50)
+                .IsRequired();
+            entity.Property(requestEvent => requestEvent.Timestamp).IsRequired();
+            entity.Property(requestEvent => requestEvent.StatusCode).IsRequired();
+            entity.Property(requestEvent => requestEvent.DurationMs).IsRequired();
+            entity.HasIndex(requestEvent => new
+            {
+                requestEvent.ProjectId,
+                requestEvent.Timestamp,
+            });
         });
     }
 }

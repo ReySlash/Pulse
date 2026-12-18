@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace api.src.Modules.Projects.DTOs;
 
-public sealed record RegisterProjectRequest(
+public sealed record RegisterProjectRequestDto(
     [property: Required, StringLength(200, MinimumLength = 3)]
     string Name,
     [property: Required, StringLength(50, MinimumLength = 3)]

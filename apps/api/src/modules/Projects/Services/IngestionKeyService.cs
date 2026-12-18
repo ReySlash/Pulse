@@ -13,6 +13,15 @@ public sealed class IngestionKeyService
 
         return new GeneratedIngestionKey(rawKey, hash);
     }
+
+    public bool Verify(ProjectModel project, string rawKey)
+    {
+        var result = new PasswordHasher<ProjectModel>()
+            .VerifyHashedPassword(project, project.IngestionKeyHash, rawKey);
+
+        return result is PasswordVerificationResult.Success
+            or PasswordVerificationResult.SuccessRehashNeeded;
+    }
 }
 
 public sealed record GeneratedIngestionKey(string RawKey, string Hash);

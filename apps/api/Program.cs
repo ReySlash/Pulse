@@ -5,6 +5,7 @@ using api.src.Modules;
 using api.src.Modules.Auth.Entities;
 using api.src.Modules.Auth;
 using api.src.Modules.Projects;
+using api.src.Modules.Ingestion;
 using api.src.Modules.Projects.Repositories;
 using api.src.Modules.Projects.Services;
 
@@ -66,5 +67,6 @@ app.UseAuthorization();
 app.MapAuthController();
 app.MapSystemEndpoints();
 app.MapProjectEndpoints();
+app.MapIngestionEndpoints();
 
 app.Run();

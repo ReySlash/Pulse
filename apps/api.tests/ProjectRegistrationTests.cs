@@ -251,9 +251,232 @@ public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiF
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Fact]
+    public async Task ingestion_accepts_a_valid_request_event_for_registered_project()
+    {
+        var suffix = Guid.NewGuid().ToString("N");
+
+        var login = await client.PostAsJsonAsync(
+            "/api/v1/auth/login?useCookies=true",
+            new { email = "owner@example.test", password = "pulse-test-password" });
+
+        Assert.True(login.IsSuccessStatusCode, $"Login status: {login.StatusCode}");
+
+        var registration = await client.PostAsJsonAsync(
+            "/api/v1/projects",
+            new
+            {
+                name = $"Kinetiq {suffix}",
+                environment = "production",
+                healthUrl = "https://kinetiq.example/health",
+            });
+
+        Assert.Equal(HttpStatusCode.Created, registration.StatusCode);
+
+        var registeredProject = await registration.Content
+            .ReadFromJsonAsync<RegisteredProjectResponse>();
+
+        using var ingestionRequest = new HttpRequestMessage(
+            HttpMethod.Post,
+            "/api/v1/ingestion/requests")
+        {
+            Content = JsonContent.Create(new
+            {
+                timestamp = DateTimeOffset.UtcNow,
+                routeTemplate = "/orders/:id",
+                statusCode = 200,
+                durationMs = 42,
+                environment = "production",
+            }),
+        };
+        ingestionRequest.Headers.Add("X-Ingestion-Key", registeredProject!.IngestionKey);
+
+        var response = await client.SendAsync(ingestionRequest);
+
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ingestion_rejects_an_invalid_or_malformed_request_event()
+    {
+        var suffix = Guid.NewGuid().ToString("N");
+
+        var login = await client.PostAsJsonAsync(
+            "/api/v1/auth/login?useCookies=true",
+            new { email = "owner@example.test", password = "pulse-test-password" });
+
+        Assert.True(login.IsSuccessStatusCode, $"Login status: {login.StatusCode}");
+
+        var registration = await client.PostAsJsonAsync(
+            "/api/v1/projects",
+            new
+            {
+                name = $"Kinetiq {suffix}",
+                environment = "production",
+                healthUrl = "https://kinetiq.example/health",
+            });
+
+        Assert.Equal(HttpStatusCode.Created, registration.StatusCode);
+
+        var registeredProject = await registration.Content
+            .ReadFromJsonAsync<RegisteredProjectResponse>();
+
+        using var ingestionRequest = new HttpRequestMessage(
+            HttpMethod.Post,
+            "/api/v1/ingestion/requests")
+        {
+            Content = JsonContent.Create(new
+            {
+                timestamp = DateTimeOffset.UtcNow,
+                routeTemplate = "/orders/:id",
+                statusCode = 200,
+                environment = "production",
+            }),
+        };
+        ingestionRequest.Headers.Add("X-Ingestion-Key", registeredProject!.IngestionKey);
+
+        var response = await client.SendAsync(ingestionRequest);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ingestion_rejects_an_environment_longer_than_fifty_characters()
+    {
+        var suffix = Guid.NewGuid().ToString("N");
+
+        var login = await client.PostAsJsonAsync(
+            "/api/v1/auth/login?useCookies=true",
+            new { email = "owner@example.test", password = "pulse-test-password" });
+
+        Assert.True(login.IsSuccessStatusCode, $"Login status: {login.StatusCode}");
+
+        var registration = await client.PostAsJsonAsync(
+            "/api/v1/projects",
+            new
+            {
+                name = $"Kinetiq {suffix}",
+                environment = "production",
+                healthUrl = "https://kinetiq.example/health",
+            });
+
+        Assert.Equal(HttpStatusCode.Created, registration.StatusCode);
+
+        var registeredProject = await registration.Content
+            .ReadFromJsonAsync<RegisteredProjectResponse>();
+
+        using var ingestionRequest = new HttpRequestMessage(
+            HttpMethod.Post,
+            "/api/v1/ingestion/requests")
+        {
+            Content = JsonContent.Create(new
+            {
+                timestamp = DateTimeOffset.UtcNow,
+                routeTemplate = "/orders/:id",
+                statusCode = 200,
+                durationMs = 42,
+                environment = "012345678901234567890123456789012345678901234567890",
+            }),
+        };
+        ingestionRequest.Headers.Add("X-Ingestion-Key", registeredProject!.IngestionKey);
+
+        var response = await client.SendAsync(ingestionRequest);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ingestion_rejects_a_route_template_longer_than_2048_characters()
+    {
+        var suffix = Guid.NewGuid().ToString("N");
+
+        var login = await client.PostAsJsonAsync(
+            "/api/v1/auth/login?useCookies=true",
+            new { email = "owner@example.test", password = "pulse-test-password" });
+
+        Assert.True(login.IsSuccessStatusCode, $"Login status: {login.StatusCode}");
+
+        var registration = await client.PostAsJsonAsync(
+            "/api/v1/projects",
+            new
+            {
+                name = $"Kinetiq {suffix}",
+                environment = "production",
+                healthUrl = "https://kinetiq.example/health",
+            });
+
+        Assert.Equal(HttpStatusCode.Created, registration.StatusCode);
+
+        var registeredProject = await registration.Content
+            .ReadFromJsonAsync<RegisteredProjectResponse>();
+
+        using var ingestionRequest = new HttpRequestMessage(
+            HttpMethod.Post,
+            "/api/v1/ingestion/requests")
+        {
+            Content = JsonContent.Create(new
+            {
+                timestamp = DateTimeOffset.UtcNow,
+                routeTemplate = $"/{new string('r', 2048)}",
+                statusCode = 200,
+                durationMs = 42,
+                environment = "production",
+            }),
+        };
+        ingestionRequest.Headers.Add("X-Ingestion-Key", registeredProject!.IngestionKey);
+
+        var response = await client.SendAsync(ingestionRequest);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ingestion_rejects_a_revoked_ingestion_key()
+    {
+        var suffix = Guid.NewGuid().ToString("N");
+
+        var login = await client.PostAsJsonAsync(
+            "/api/v1/auth/login?useCookies=true",
+            new { email = "owner@example.test", password = "pulse-test-password" });
+
+        Assert.True(login.IsSuccessStatusCode, $"Login status: {login.StatusCode}");
+
+        var registration = await client.PostAsJsonAsync(
+            "/api/v1/projects",
+            new
+            {
+                name = $"Kinetiq {suffix}",
+                environment = "production",
+                healthUrl = "https://kinetiq.example/health",
+            });
+
+        Assert.Equal(HttpStatusCode.Created, registration.StatusCode);
+
+        using var ingestionRequest = new HttpRequestMessage(
+            HttpMethod.Post,
+            "/api/v1/ingestion/requests")
+        {
+            Content = JsonContent.Create(new
+            {
+                timestamp = DateTimeOffset.UtcNow,
+                routeTemplate = "/orders/:id",
+                statusCode = 200,
+                durationMs = 42,
+                environment = "production",
+            }),
+        };
+        ingestionRequest.Headers.Add("X-Ingestion-Key", "revoked-ingestion-key");
+
+        var response = await client.SendAsync(ingestionRequest);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
 }
 
 public sealed record RegisterProjectResponse(string Slug);
+
+public sealed record RegisteredProjectResponse(string IngestionKey);
 
 public sealed class RunningDatabaseApiFactory : WebApplicationFactory<Program>
 {

@@ -12,9 +12,8 @@ Pulse is a private, single-owner operations dashboard. The current vertical slic
 cover authentication, registering production projects, and receiving Kinetiq
 request telemetry. Registered projects remain visible after a page reload.
 
-The next monitoring capabilities—request performance presentation, availability
-history, and exception reporting—are planned product scope but are not implemented
-in this slice.
+The next monitoring capabilities—availability history and exception reporting—are
+planned product scope but are not implemented in this slice.
 
 ## Repository shape
 
@@ -64,8 +63,18 @@ closed with `OK` or the close control.
 - `POST /api/v1/projects/{projectId}/ingestion-key/rotate` lets the authenticated
   owner replace a project's ingestion key. The previous key is invalidated and the
   replacement is returned once.
-- Request events are stored in PostgreSQL. Retention and metric aggregation are
-  not implemented yet.
+- Request events are stored in PostgreSQL. Retention and long-term aggregate
+  storage are not implemented yet.
+
+### Request metrics
+
+- `GET /api/v1/projects/{projectId}/metrics?range=24h|7d|30d` returns request
+  volume, 5xx error rate, and p95 duration for an authenticated project.
+- Error rate is returned as a decimal ratio; p95 duration is returned in
+  milliseconds using nearest-rank calculation.
+- The overview displays the metrics for the selected fixed range and shows a
+  no-telemetry message when the selected range has no requests.
+- Automatic dashboard refresh is intentionally out of scope.
 
 ## Architecture decisions
 
@@ -84,6 +93,8 @@ closed with `OK` or the close control.
   event payload.
 - Keep ingestion HTTP DTOs in `Modules/Ingestion/DTOs` and request-event persistence
   in `Modules/Ingestion`.
+- Keep metric aggregation in `ProjectMetricsService`; endpoints map service results
+  to HTTP responses and the overview owns presentation and range selection.
 - Use PostgreSQL through Entity Framework Core migrations. The database is the
   source of persistence state; migrations describe the schema changes.
 - Keep the frontend split into pages and focused components, with project
@@ -107,18 +118,20 @@ container password for the test process rather than changing tracked configurati
 The development stack is started with Docker Compose. The web app talks to the
 local API, and the API uses the development PostgreSQL database.
 
+Latest full validation: 22 API tests, 17 Playwright tests, web build, web lint,
+and whitespace checks passed.
+
 ## Pending product areas
 
 The approved MVP still includes the Kinetiq sender integration, health probes,
-availability and incident history, request metrics, grouped exceptions, and raw
-telemetry retention. Their detailed behavior remains
+availability and incident history, grouped exceptions, and raw telemetry
+retention. Their detailed behavior remains
 governed by the story stack and should be implemented one vertical slice at a
 time.
 
 Decisions still intentionally open include owner account recovery, telemetry
-delivery behavior when Pulse is unavailable, metric aggregation and time ranges,
-incident thresholds, raw event retention operations, and exception-detail
-navigation.
+delivery behavior when Pulse is unavailable, incident thresholds, raw event
+retention operations, and exception-detail navigation.
 
 ## Branch and delivery notes
 

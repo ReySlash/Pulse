@@ -29,9 +29,51 @@ public static class ProjectEndpoints
             });
         }).RequireAuthorization();
 
+        app.MapGet(
+            "/api/v1/projects/{projectId:guid}/metrics",
+            async (
+                Guid projectId,
+                string range,
+                ProjectMetricsService service,
+                CancellationToken cancellationToken) =>
+            {
+                var metrics = await service.GetAsync(
+                    projectId,
+                    range,
+                    cancellationToken);
+
+                if (metrics is null)
+                {
+                    return Results.BadRequest(new { error = "Unsupported metrics range." });
+                }
+
+                return Results.Ok(new
+                {
+                    requestVolume = metrics.RequestVolume,
+                    errorRate = metrics.ErrorRate,
+                    p95Duration = metrics.P95Duration,
+                });
+            }).RequireAuthorization();
+
+        app.MapPost(
+            "/api/v1/projects/{projectId:guid}/ingestion-key/rotate",
+            async (
+                Guid projectId,
+                ProjectService service,
+                CancellationToken cancellationToken) =>
+            {
+                var rotation = await service.RotateIngestionKeyAsync(
+                    projectId,
+                    cancellationToken);
+
+                return rotation is null
+                    ? Results.NotFound()
+                    : Results.Ok(new { ingestionKey = rotation });
+            }).RequireAuthorization();
+
         // POST - REGISTER PROJECT
         app.MapPost("/api/v1/projects", async (
-            RegisterProjectRequest request,
+            RegisterProjectRequestDto request,
             ProjectService service,
             CancellationToken cancellationToken) =>
         {
@@ -55,7 +97,7 @@ public static class ProjectEndpoints
 
             return Results.Created(
                 $"/api/v1/projects/{registration.Project.Id}",
-                new RegisterProjectResponse(
+                new RegisterProjectResponseDto(
                     registration.Project.Id,
                     registration.Project.Name,
                     registration.Project.Slug,

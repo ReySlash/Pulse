@@ -6,7 +6,7 @@ using Npgsql;
 
 namespace api.src.Modules.Projects.Repositories;
 
-public sealed class ProjectRepository(PulseDbContext db)
+public sealed class ProjectRepository(PulseDbContext db) : IProjectRepository
 {
     public Task<ProjectModel?> GetByIdAsync(
         Guid projectId,

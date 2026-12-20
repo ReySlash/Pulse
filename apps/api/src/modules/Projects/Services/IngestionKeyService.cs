@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace api.src.Modules.Projects.Services;
 
-public sealed class IngestionKeyService
+public sealed class IngestionKeyService : IIngestionKeyService
 {
     private readonly PasswordHasher<object> passwordHasher = new();
 

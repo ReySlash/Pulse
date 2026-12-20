@@ -6,11 +6,11 @@ using api.src.Modules.Projects.ValueObjects;
 namespace api.src.Modules.Projects.Services;
 
 public sealed class ProjectService(
-    IngestionKeyService ingestionKeyService,
-    ProjectRepository projectRepository)
+    IIngestionKeyService ingestionKeyService,
+    IProjectRepository projectRepository) : IProjectService
 {
-    private readonly IngestionKeyService _ingestionKeyService = ingestionKeyService;
-    private readonly ProjectRepository _projectRepository = projectRepository;
+    private readonly IIngestionKeyService _ingestionKeyService = ingestionKeyService;
+    private readonly IProjectRepository _projectRepository = projectRepository;
 
     public Task<List<ProjectModel>> ListAsync(CancellationToken cancellationToken)
     {

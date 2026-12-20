@@ -6,6 +6,7 @@ using api.src.Modules.Auth.Entities;
 using api.src.Modules.Auth;
 using api.src.Modules.Projects;
 using api.src.Modules.Ingestion;
+using api.src.Modules.Ingestion.Services;
 using api.src.Modules.Ingestion.Repositories;
 using api.src.Modules.Projects.Repositories;
 using api.src.Modules.Projects.Services;
@@ -47,15 +48,16 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddAuthorization();
-builder.Services.AddScoped<ProjectService>();
-builder.Services.AddScoped<ProjectMetricsService>();
-builder.Services.AddScoped<ProjectRepository>();
-builder.Services.AddScoped<RequestEventRepository>();
-builder.Services.AddSingleton<IngestionKeyService>();
+builder.Services.AddScoped<IProjectService, ProjectService>();
+builder.Services.AddScoped<IProjectMetricsService, ProjectMetricsService>();
+builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
+builder.Services.AddScoped<IRequestEventRepository, RequestEventRepository>();
+builder.Services.AddSingleton<IIngestionKeyService, IngestionKeyService>();
+builder.Services.AddScoped<IIngestionService, IngestionService>();
 builder.Services.AddHttpClient();
 builder.Services.Configure<AvailabilityProbeOptions>(
     builder.Configuration.GetSection("AvailabilityProbe"));
-builder.Services.AddScoped<AvailabilityProbeService>();
+builder.Services.AddScoped<IAvailabilityProbeService, AvailabilityProbeService>();
 builder.Services.AddHostedService<AvailabilityProbeWorker>();
 
 var app = builder.Build();

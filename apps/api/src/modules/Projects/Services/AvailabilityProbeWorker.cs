@@ -20,7 +20,7 @@ public sealed class AvailabilityProbeWorker(
                 // Create a new scope for the availability probe service
                 using var scope = _scopeFactory.CreateScope();
                 var probeService = scope.ServiceProvider
-                    .GetRequiredService<AvailabilityProbeService>();
+                    .GetRequiredService<IAvailabilityProbeService>();
                 await probeService.ProbeAllAsync(stoppingToken);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)

@@ -2,9 +2,10 @@ using api.src.Modules.Ingestion.Repositories;
 
 namespace api.src.Modules.Projects.Services;
 
-public sealed class ProjectMetricsService(RequestEventRepository requestEventRepository)
+public sealed class ProjectMetricsService(IRequestEventRepository requestEventRepository)
+    : IProjectMetricsService
 {
-    private readonly RequestEventRepository _requestEventRepository = requestEventRepository;
+    private readonly IRequestEventRepository _requestEventRepository = requestEventRepository;
 
     public async Task<ProjectMetrics?> GetAsync(
         Guid projectId,

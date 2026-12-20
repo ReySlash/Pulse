@@ -852,7 +852,7 @@ public sealed class RunningDatabaseApiFactory : WebApplicationFactory<Program>
             }
         }
 
-        var projectService = scope.ServiceProvider.GetRequiredService<ProjectService>();
+        var projectService = scope.ServiceProvider.GetRequiredService<IProjectService>();
         if ((await projectService.ListAsync(CancellationToken.None))
             .All(project => project.Slug != "kinetiq"))
         {

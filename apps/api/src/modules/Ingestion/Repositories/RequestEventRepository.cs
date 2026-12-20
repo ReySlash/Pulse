@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace api.src.Modules.Ingestion.Repositories;
 
-public sealed class RequestEventRepository(PulseDbContext db)
+public sealed class RequestEventRepository(PulseDbContext db) : IRequestEventRepository
 {
     public Task<List<RequestEventModel>> ListSinceAsync(
         Guid projectId,

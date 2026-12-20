@@ -6,11 +6,11 @@ using api.src.Modules.Projects.Repositories;
 namespace api.src.Modules.Projects.Services;
 
 public sealed class AvailabilityProbeService(
-    ProjectRepository projectRepository,
+    IProjectRepository projectRepository,
     IHttpClientFactory httpClientFactory,
-    IOptions<AvailabilityProbeOptions> options)
+    IOptions<AvailabilityProbeOptions> options) : IAvailabilityProbeService
 {
-    private readonly ProjectRepository _projectRepository = projectRepository;
+    private readonly IProjectRepository _projectRepository = projectRepository;
     private readonly IHttpClientFactory _httpClientFactory = httpClientFactory;
     private readonly AvailabilityProbeOptions _options = options.Value;
 

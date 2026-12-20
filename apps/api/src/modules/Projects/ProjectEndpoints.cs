@@ -10,7 +10,7 @@ public static class ProjectEndpoints
     {
         // GET - LIST PROJECTS
         app.MapGet("/api/v1/projects", async (
-            ProjectService service,
+            IProjectService service,
             CancellationToken cancellationToken) =>
         {
             var projects = await service.ListAsync(cancellationToken);
@@ -33,7 +33,7 @@ public static class ProjectEndpoints
             "/api/v1/projects/{projectId:guid}/availability",
             async (
                 Guid projectId,
-                ProjectService service,
+                IProjectService service,
                 CancellationToken cancellationToken) =>
             {
                 var availability = await service.GetAvailabilityAsync(
@@ -50,7 +50,7 @@ public static class ProjectEndpoints
             async (
                 Guid projectId,
                 string range,
-                ProjectMetricsService service,
+                IProjectMetricsService service,
                 CancellationToken cancellationToken) =>
             {
                 var metrics = await service.GetAsync(
@@ -75,7 +75,7 @@ public static class ProjectEndpoints
             "/api/v1/projects/{projectId:guid}/ingestion-key/rotate",
             async (
                 Guid projectId,
-                ProjectService service,
+                IProjectService service,
                 CancellationToken cancellationToken) =>
             {
                 var rotation = await service.RotateIngestionKeyAsync(
@@ -90,7 +90,7 @@ public static class ProjectEndpoints
         // POST - REGISTER PROJECT
         app.MapPost("/api/v1/projects", async (
             RegisterProjectRequestDto request,
-            ProjectService service,
+            IProjectService service,
             CancellationToken cancellationToken) =>
         {
             ProjectRegistrationResult registration;

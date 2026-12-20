@@ -30,6 +30,14 @@ type ProjectMetrics = {
   p95Duration: number;
 };
 
+type ProjectAvailability = {
+  status: "unknown" | "available" | "unavailable";
+  incidents: Array<{
+    startedAt: string;
+    resolvedAt: string | null;
+  }>;
+};
+
 type OverviewPageProps = {
   onUnauthorized: () => void;
 };
@@ -84,6 +92,25 @@ export function OverviewPage({ onUnauthorized }: OverviewPageProps) {
     retry: false,
   });
   const metrics = metricsQuery.data ?? null;
+
+  const availabilityQuery = useQuery({
+    queryKey: ["project-availability", project?.id],
+    queryFn: async () => {
+      try {
+        return await requestJson<ProjectAvailability>(
+          `/api/v1/projects/${project!.id}/availability`,
+        );
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 401) {
+          onUnauthorized();
+        }
+        throw error;
+      }
+    },
+    enabled: Boolean(project),
+    retry: false,
+  });
+  const availability = availabilityQuery.data ?? null;
 
   function handleRegistered(project: RegisteredProject) {
     setRegisteredProject(project);
@@ -214,6 +241,54 @@ export function OverviewPage({ onUnauthorized }: OverviewPageProps) {
               No telemetry for this time range.
             </p>
           )}
+        </section>
+        <section
+          aria-label="Availability"
+          className="mt-10 rounded-2xl border border-border bg-card p-6"
+        >
+          <h2 className="text-lg font-semibold">Availability</h2>
+          {availabilityQuery.isError ? (
+            <p role="alert" className="mt-6 text-destructive">
+              Service is temporarily unavailable.
+            </p>
+          ) : availability ? (
+            <>
+              <p className="mt-4 font-medium capitalize">
+                {availability.status}
+              </p>
+              <h3 className="mt-6 text-sm font-semibold">Incident history</h3>
+              {availability.incidents.length > 0 ? (
+                <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+                  {availability.incidents.map((incident) => (
+                    <li key={`${incident.startedAt}-${incident.resolvedAt}`}>
+                      <span>
+                        {new Date(incident.startedAt).toLocaleDateString(
+                          "en-US",
+                          { month: "short", day: "numeric", year: "numeric" },
+                        )}
+                      </span>
+                      {incident.resolvedAt && (
+                        <span className="ml-4">
+                          {new Date(incident.resolvedAt).toLocaleDateString(
+                            "en-US",
+                            {
+                              month: "short",
+                              day: "numeric",
+                              year: "numeric",
+                            },
+                          )}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-3 text-sm text-muted-foreground">
+                  No incidents recorded.
+                </p>
+              )}
+            </>
+          ) : null}
         </section>
         <section className="mt-10 grid gap-4">
           {projectsQuery.isPending && (

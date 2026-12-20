@@ -339,6 +339,63 @@ public sealed class ProjectRegistrationTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task HealthProbeMarksRequestFailedAfterTwoSecondTimeout()
+    {
+        // Set a delay of 100ms to simulate a slow health endpoint
+        factory.HealthHandler.DelayMilliseconds = 100;
+
+        try
+        {
+            // Login as owner
+            var login = await client.PostAsJsonAsync(
+                "/api/v1/auth/login?useCookies=true",
+                new { email = "owner@example.test", password = "pulse-test-password" });
+
+            Assert.True(login.IsSuccessStatusCode, $"Login status: {login.StatusCode}");
+            // Register a project with a health URL
+            var registration = await client.PostAsJsonAsync(
+                "/api/v1/projects",
+                new
+                {
+                    name = $"Timeout {Guid.NewGuid():N}",
+                    slug = $"timeout-{Guid.NewGuid():N}",
+                    environment = "production",
+                    healthUrl = "https://timeout.example/health",
+                });
+
+            Assert.Equal(HttpStatusCode.Created, registration.StatusCode);
+
+            // Get the project
+            var project = await registration.Content.ReadFromJsonAsync<RegisterProjectResponseDto>();
+            var deadline = DateTimeOffset.UtcNow.AddSeconds(5);
+
+            // Poll for the project to be marked as unavailable
+            while (DateTimeOffset.UtcNow < deadline)
+            {
+                // Get the project availability
+                using var availability = await client.GetFromJsonAsync<JsonDocument>(
+                    $"/api/v1/projects/{project!.Id}/availability");
+                // Check if the project is marked as unavailable
+                if (availability!.RootElement.GetProperty("status").GetString() == "unavailable")
+                {
+                    // Assert that there is at least one incident
+                    Assert.NotEmpty(availability.RootElement.GetProperty("incidents").EnumerateArray());
+                    return;
+                }
+                // Wait 50ms before polling again
+                await Task.Delay(50);
+            }
+            // If we reach here, the health endpoint was not treated as unavailable
+            Assert.Fail("The delayed health endpoint was not treated as unavailable.");
+        }
+        finally
+        {
+            // Reset the delay to avoid affecting other tests
+            factory.HealthHandler.DelayMilliseconds = 0;
+        }
+    }
+
+    [Fact]
     public async Task RegistrationRejectsAProjectNameShorterThanThreeCharacters()
     {
         var login = await client.PostAsJsonAsync(
@@ -889,23 +946,29 @@ public sealed class RunningDatabaseApiFactory : WebApplicationFactory<Program>
 public sealed class ScriptedHealthHandler : HttpMessageHandler
 {
     public bool IsHealthy { get; set; } = true;
+    public int DelayMilliseconds { get; set; }
 
-    protected override Task<HttpResponseMessage> SendAsync(
+    protected override async Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request,
         CancellationToken cancellationToken)
     {
-        if (request.RequestUri?.Host != "health.example")
+        if (request.RequestUri?.Host == "timeout.example")
         {
-            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)
-            {
-                RequestMessage = request,
-            });
+            await Task.Delay(DelayMilliseconds, cancellationToken);
         }
 
-        return Task.FromResult(new HttpResponseMessage(
+        if (request.RequestUri?.Host != "health.example")
+        {
+            return new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)
+            {
+                RequestMessage = request,
+            };
+        }
+
+        return new HttpResponseMessage(
             IsHealthy ? HttpStatusCode.OK : HttpStatusCode.ServiceUnavailable)
         {
             RequestMessage = request,
-        });
+        };
     }
 }

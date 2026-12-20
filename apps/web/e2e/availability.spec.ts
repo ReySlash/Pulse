@@ -1,0 +1,57 @@
+import { expect, test } from "@playwright/test";
+
+test("project_detail_displays_current_availability_and_incident_history", async ({
+  page,
+}) => {
+  const projectId = "project-availability-e2e";
+
+  await page.route("**/api/v1/projects", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        projects: [
+          {
+            id: projectId,
+            name: "Kinetiq",
+            slug: "kinetiq",
+            environment: "production",
+            healthUrl: "https://kinetiq.example/health",
+          },
+        ],
+      }),
+    });
+  });
+
+  await page.route(`**/api/v1/projects/${projectId}/metrics?range=24h`, async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ requestVolume: 0, errorRate: 0, p95Duration: 0 }),
+    });
+  });
+
+  await page.route(`**/api/v1/projects/${projectId}/availability`, async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        status: "available",
+        incidents: [
+          {
+            startedAt: "2026-12-20T10:00:00Z",
+            resolvedAt: "2026-12-20T10:15:00Z",
+          },
+        ],
+      }),
+    });
+  });
+
+  await page.goto("http://127.0.0.1:5173/");
+
+  await expect(page.getByRole("heading", { name: "Pulse overview" })).toBeVisible();
+  await expect(page.getByText("Availability")).toBeVisible();
+  await expect(page.getByText("Available")).toBeVisible();
+  await expect(page.getByText("Incident history")).toBeVisible();
+  await expect(page.getByText("Dec 20, 2026")).toHaveCount(2);
+});

@@ -24,6 +24,9 @@ public sealed class PulseDbContext(DbContextOptions<PulseDbContext> options)
             entity.Property(project => project.Environment).HasMaxLength(50).IsRequired();
             entity.Property(project => project.HealthUrl).HasMaxLength(2048).IsRequired();
             entity.Property(project => project.IngestionKeyHash).HasMaxLength(256).IsRequired();
+            entity.Property(project => project.AvailabilityStatus)
+                .HasMaxLength(20)
+                .IsRequired();
             entity.Property(project => project.CreatedAt).IsRequired();
             entity.HasIndex(project => project.Slug).IsUnique();
         });

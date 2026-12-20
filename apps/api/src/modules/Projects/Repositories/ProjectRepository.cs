@@ -8,6 +8,15 @@ namespace api.src.Modules.Projects.Repositories;
 
 public sealed class ProjectRepository(PulseDbContext db)
 {
+    public Task<ProjectModel?> GetByIdAsync(
+        Guid projectId,
+        CancellationToken cancellationToken)
+    {
+        return db.Projects
+            .AsNoTracking()
+            .SingleOrDefaultAsync(project => project.Id == projectId, cancellationToken);
+    }
+
     public Task<List<ProjectModel>> ListAsync(CancellationToken cancellationToken)
     {
         return db.Projects

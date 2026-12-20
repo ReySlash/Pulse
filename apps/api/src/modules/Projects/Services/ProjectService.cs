@@ -17,6 +17,17 @@ public sealed class ProjectService(
         return _projectRepository.ListAsync(cancellationToken);
     }
 
+    public async Task<ProjectAvailabilityResponse?> GetAvailabilityAsync(
+        Guid projectId,
+        CancellationToken cancellationToken)
+    {
+        var project = await _projectRepository.GetByIdAsync(projectId, cancellationToken);
+
+        return project is null
+            ? null
+            : new ProjectAvailabilityResponse(project.AvailabilityStatus, []);
+    }
+
     public async Task<string?> RotateIngestionKeyAsync(
         Guid projectId,
         CancellationToken cancellationToken)
@@ -45,6 +56,7 @@ public sealed class ProjectService(
             Environment = request.Environment,
             HealthUrl = healthUrl.Value,
             IngestionKeyHash = string.Empty,
+            AvailabilityStatus = "unknown",
             CreatedAt = DateTimeOffset.UtcNow,
         };
 

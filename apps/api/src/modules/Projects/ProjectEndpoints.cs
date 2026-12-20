@@ -30,6 +30,22 @@ public static class ProjectEndpoints
         }).RequireAuthorization();
 
         app.MapGet(
+            "/api/v1/projects/{projectId:guid}/availability",
+            async (
+                Guid projectId,
+                ProjectService service,
+                CancellationToken cancellationToken) =>
+            {
+                var availability = await service.GetAvailabilityAsync(
+                    projectId,
+                    cancellationToken);
+
+                return availability is null
+                    ? Results.NotFound()
+                    : Results.Ok(availability);
+            }).RequireAuthorization();
+
+        app.MapGet(
             "/api/v1/projects/{projectId:guid}/metrics",
             async (
                 Guid projectId,

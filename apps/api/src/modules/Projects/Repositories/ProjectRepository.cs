@@ -46,6 +46,46 @@ public sealed class ProjectRepository(PulseDbContext db)
                 cancellationToken);
     }
 
+    public Task<List<AvailabilityIncidentModel>> ListIncidentsAsync(
+        Guid projectId,
+        CancellationToken cancellationToken)
+    {
+        return db.AvailabilityIncidents
+            .AsNoTracking()
+            .Where(incident => incident.ProjectId == projectId)
+            .OrderByDescending(incident => incident.StartedAt)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task AddIncidentAsync(
+        Guid projectId,
+        DateTimeOffset startedAt,
+        CancellationToken cancellationToken)
+    {
+        db.AvailabilityIncidents.Add(new AvailabilityIncidentModel
+        {
+            Id = Guid.NewGuid(),
+            ProjectId = projectId,
+            StartedAt = startedAt,
+        });
+
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    public Task ResolveOpenIncidentsAsync(
+        Guid projectId,
+        DateTimeOffset resolvedAt,
+        CancellationToken cancellationToken)
+    {
+        return db.AvailabilityIncidents
+            .Where(incident => incident.ProjectId == projectId && incident.ResolvedAt == null)
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(
+                    incident => incident.ResolvedAt,
+                    resolvedAt),
+                cancellationToken);
+    }
+
     public async Task<bool> RotateIngestionKeyAsync(
         Guid projectId,
         string ingestionKeyHash,

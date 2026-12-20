@@ -6,4 +6,6 @@ public sealed record ProjectAvailabilityResponse(
     IReadOnlyList<ProjectAvailabilityIncidentResponse> Incidents);
 
 /// <summary>Represents an active availability incident for a project.</summary>
-public sealed record ProjectAvailabilityIncidentResponse(DateTimeOffset StartedAt);
+public sealed record ProjectAvailabilityIncidentResponse(
+    DateTimeOffset StartedAt,
+    DateTimeOffset? ResolvedAt);

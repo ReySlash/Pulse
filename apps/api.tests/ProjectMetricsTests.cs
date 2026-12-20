@@ -32,7 +32,7 @@ public sealed class ProjectMetricsTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task metrics_return_expected_values_for_a_populated_time_range()
+    public async Task MetricsReturnExpectedValuesForAPopulatedTimeRange()
     {
         var suffix = Guid.NewGuid().ToString("N");
         var now = DateTimeOffset.UtcNow;
@@ -102,7 +102,7 @@ public sealed class ProjectMetricsTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task metrics_change_for_different_supported_time_ranges()
+    public async Task MetricsChangeForDifferentSupportedTimeRanges()
     {
         var suffix = Guid.NewGuid().ToString("N");
         var now = DateTimeOffset.UtcNow;

@@ -37,7 +37,7 @@ public sealed class AvailabilityProbeService(
         {
             // Use the HttpClientFactory to create a new HttpClient instance
             using var response = await _httpClientFactory
-                .CreateClient()
+                .CreateClient("availability")
                 .GetAsync(project.HealthUrl, timeout.Token);
             isHealthy = (int)response.StatusCode is >= 200 and < 300;
         }
@@ -65,11 +65,23 @@ public sealed class AvailabilityProbeService(
         {
             status = "available";
             incidentStartedAt = null;
+            await _projectRepository.ResolveOpenIncidentsAsync(
+                project.Id,
+                now,
+                cancellationToken);
         }
         else if (failures >= 3)
         {
             status = "unavailable";
             incidentStartedAt ??= now;
+
+            if (project.AvailabilityIncidentStartedAt is null)
+            {
+                await _projectRepository.AddIncidentAsync(
+                    project.Id,
+                    incidentStartedAt.Value,
+                    cancellationToken);
+            }
         }
         // Update the project in the repository with the new availability status
         await _projectRepository.UpdateAvailabilityAsync(

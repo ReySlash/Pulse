@@ -10,6 +10,7 @@ public sealed class PulseDbContext(DbContextOptions<PulseDbContext> options)
     : IdentityDbContext<UserModel>(options)
 {
     public DbSet<ProjectModel> Projects => Set<ProjectModel>();
+    public DbSet<AvailabilityIncidentModel> AvailabilityIncidents => Set<AvailabilityIncidentModel>();
     public DbSet<RequestEventModel> RequestEvents => Set<RequestEventModel>();
 
     protected override void OnModelCreating(ModelBuilder builder)
@@ -49,6 +50,19 @@ public sealed class PulseDbContext(DbContextOptions<PulseDbContext> options)
             {
                 requestEvent.ProjectId,
                 requestEvent.Timestamp,
+            });
+        });
+
+        builder.Entity<AvailabilityIncidentModel>(entity =>
+        {
+            entity.HasKey(incident => incident.Id);
+            entity.Property(incident => incident.ProjectId).IsRequired();
+            entity.Property(incident => incident.StartedAt).IsRequired();
+            entity.Property(incident => incident.ResolvedAt);
+            entity.HasIndex(incident => new
+            {
+                incident.ProjectId,
+                incident.StartedAt,
             });
         });
     }

@@ -23,14 +23,20 @@ public sealed class ProjectService(
     {
         var project = await _projectRepository.GetByIdAsync(projectId, cancellationToken);
 
-        return project is null
-            ? null
-            : new ProjectAvailabilityResponse(
-                project.AvailabilityStatus,
-                project.AvailabilityIncidentStartedAt is null
-                    ? []
-                    : [new ProjectAvailabilityIncidentResponse(
-                        project.AvailabilityIncidentStartedAt.Value)]);
+        if (project is null)
+        {
+            return null;
+        }
+
+        var incidents = await _projectRepository.ListIncidentsAsync(
+            projectId,
+            cancellationToken);
+
+        return new ProjectAvailabilityResponse(
+            project.AvailabilityStatus,
+            incidents.Select(incident => new ProjectAvailabilityIncidentResponse(
+                incident.StartedAt,
+                incident.ResolvedAt)).ToArray());
     }
 
     public async Task<string?> RotateIngestionKeyAsync(

@@ -7,17 +7,12 @@ using Xunit;
 
 namespace api.tests;
 
-public sealed class DatabaseAvailabilityTests : IClassFixture<UnavailableDatabaseApiFactory>
+public sealed class DatabaseAvailabilityTests(UnavailableDatabaseApiFactory factory) : IClassFixture<UnavailableDatabaseApiFactory>
 {
-    private readonly HttpClient client;
-
-    public DatabaseAvailabilityTests(UnavailableDatabaseApiFactory factory)
-    {
-        client = factory.CreateClient();
-    }
+    private readonly HttpClient client = factory.CreateClient();
 
     [Fact]
-    public async Task database_unavailable_returns_service_unavailable()
+    public async Task DatabaseUnavailableReturnsServiceUnavailable()
     {
         var response = await client.PostAsJsonAsync(
             "/api/v1/auth/login?useCookies=true",
@@ -27,7 +22,7 @@ public sealed class DatabaseAvailabilityTests : IClassFixture<UnavailableDatabas
     }
 
     [Fact]
-    public async Task public_registration_is_disabled_after_owner_bootstrap()
+    public async Task PublicRegistrationIsDisabledAfterOwnerBootstrap()
     {
         var response = await client.PostAsJsonAsync(
             "/api/v1/auth/register",

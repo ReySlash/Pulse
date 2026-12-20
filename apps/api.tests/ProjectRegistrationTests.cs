@@ -11,6 +11,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.TestHost;
 using Xunit;
 
 namespace api.tests;
@@ -41,7 +42,7 @@ public sealed class ProjectRegistrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task registration_generates_slug_from_project_name_when_slug_is_omitted()
+    public async Task RegistrationGeneratesSlugFromProjectNameWhenSlugIsOmitted()
     {
         var suffix = Guid.NewGuid().ToString("N");
 
@@ -68,7 +69,7 @@ public sealed class ProjectRegistrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task registration_rejects_a_duplicate_slug_with_conflict()
+    public async Task RegistrationRejectsADuplicateSlugWithConflict()
     {
         var login = await client.PostAsJsonAsync(
             "/api/v1/auth/login?useCookies=true",
@@ -90,7 +91,7 @@ public sealed class ProjectRegistrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task registration_accepts_a_valid_provided_slug()
+    public async Task RegistrationAcceptsAValidProvidedSlug()
     {
         var slug = $"kinetiq-production-{Guid.NewGuid():N}";
 
@@ -118,7 +119,7 @@ public sealed class ProjectRegistrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task registration_rejects_an_invalid_provided_slug()
+    public async Task RegistrationRejectsAnInvalidProvidedSlug()
     {
         var login = await client.PostAsJsonAsync(
             "/api/v1/auth/login?useCookies=true",
@@ -140,7 +141,7 @@ public sealed class ProjectRegistrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task registration_rejects_a_slug_longer_than_255_characters()
+    public async Task RegistrationRejectsASlugLongerThan255Characters()
     {
         var login = await client.PostAsJsonAsync(
             "/api/v1/auth/login?useCookies=true",
@@ -162,7 +163,7 @@ public sealed class ProjectRegistrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task registered_kinetiq_appears_in_authenticated_overview()
+    public async Task RegisteredKinetiqAppearsInAuthenticatedOverview()
     {
         var login = await client.PostAsJsonAsync(
             "/api/v1/auth/login?useCookies=true",
@@ -183,7 +184,7 @@ public sealed class ProjectRegistrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task newly_registered_project_reports_unknown_until_first_probe()
+    public async Task NewlyRegisteredProjectReportsUnknownUntilFirstProbe()
     {
         var suffix = Guid.NewGuid().ToString("N");
         var login = await client.PostAsJsonAsync(
@@ -218,7 +219,7 @@ public sealed class ProjectRegistrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task failed_or_unhealthy_probe_after_three_attempts_opens_active_incident()
+    public async Task FailedOrUnhealthyProbeAfterThreeAttemptsOpensActiveIncident()
     {
         var login = await client.PostAsJsonAsync(
             "/api/v1/auth/login?useCookies=true",
@@ -260,7 +261,85 @@ public sealed class ProjectRegistrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task registration_rejects_a_project_name_shorter_than_three_characters()
+    public async Task SuccessfulProbeResolvesActiveIncidentAndPreservesIncidentHistory()
+    {
+        // Set health handler to return unhealthy status
+        factory.HealthHandler.IsHealthy = false;
+
+        try
+        {
+            // Login as owner
+            var login = await client.PostAsJsonAsync(
+                "/api/v1/auth/login?useCookies=true",
+                new { email = "owner@example.test", password = "pulse-test-password" });
+
+            Assert.True(login.IsSuccessStatusCode, $"Login status: {login.StatusCode}");
+
+            // Register a new project
+            var registration = await client.PostAsJsonAsync(
+                "/api/v1/projects",
+                new
+                {
+                    name = $"Recovering {Guid.NewGuid():N}",
+                    slug = $"recovering-{Guid.NewGuid():N}",
+                    environment = "production",
+                    healthUrl = "https://health.example/health",
+                });
+
+            Assert.Equal(HttpStatusCode.Created, registration.StatusCode);
+
+            // Get the created project
+            var project = await registration.Content.ReadFromJsonAsync<RegisterProjectResponseDto>();
+            var deadline = DateTimeOffset.UtcNow.AddSeconds(5);
+            
+            // Wait for the project to become unavailable
+            while (DateTimeOffset.UtcNow < deadline)
+            {
+                // Get the project availability
+                using var availability = await client.GetFromJsonAsync<JsonDocument>(
+                    $"/api/v1/projects/{project!.Id}/availability");
+                // Check if the project is unavailable
+                if (availability!.RootElement.GetProperty("status").GetString() == "unavailable")
+                    break;
+                // Wait 50ms before checking again
+                await Task.Delay(50);
+            }
+
+            // Set health handler to return healthy status
+            factory.HealthHandler.IsHealthy = true;
+            deadline = DateTimeOffset.UtcNow.AddSeconds(5);
+
+            // Wait for the project to become available again
+            while (DateTimeOffset.UtcNow < deadline)
+            {
+                // Get the project availability
+                using var availability = await client.GetFromJsonAsync<JsonDocument>(
+                    $"/api/v1/projects/{project!.Id}/availability");
+                    var root = availability!.RootElement;
+
+                // Check if the project is available
+                if (root.GetProperty("status").GetString() == "available")
+                {
+                    // Get the incident
+                    var incident = root.GetProperty("incidents").EnumerateArray().Single();
+                    Assert.NotNull(incident.GetProperty("startedAt").GetString());
+                    Assert.NotNull(incident.GetProperty("resolvedAt").GetString());
+                    return;
+                }
+
+                await Task.Delay(50);
+            }
+
+            Assert.Fail("The project did not recover after the health endpoint became healthy.");
+        }
+        finally
+        {
+            factory.HealthHandler.IsHealthy = true;
+        }
+    }
+
+    [Fact]
+    public async Task RegistrationRejectsAProjectNameShorterThanThreeCharacters()
     {
         var login = await client.PostAsJsonAsync(
             "/api/v1/auth/login?useCookies=true",
@@ -282,7 +361,7 @@ public sealed class ProjectRegistrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task registration_rejects_an_invalid_health_url()
+    public async Task RegistrationRejectsAnInvalidHealthUrl()
     {
         var login = await client.PostAsJsonAsync(
             "/api/v1/auth/login?useCookies=true",
@@ -304,7 +383,7 @@ public sealed class ProjectRegistrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task projects_listing_does_not_expose_ingestion_keys()
+    public async Task ProjectsListingDoesNotExposeIngestionKeys()
     {
         var login = await client.PostAsJsonAsync(
             "/api/v1/auth/login?useCookies=true",
@@ -328,7 +407,7 @@ public sealed class ProjectRegistrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task registration_rejects_an_http_health_url()
+    public async Task RegistrationRejectsAnHttpHealthUrl()
     {
         var login = await client.PostAsJsonAsync(
             "/api/v1/auth/login?useCookies=true",
@@ -350,7 +429,7 @@ public sealed class ProjectRegistrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ingestion_accepts_a_valid_request_event_for_registered_project()
+    public async Task IngestionAcceptsAValidRequestEventForRegisteredProject()
     {
         var suffix = Guid.NewGuid().ToString("N");
 
@@ -395,7 +474,7 @@ public sealed class ProjectRegistrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ingestion_rejects_an_invalid_or_malformed_request_event()
+    public async Task IngestionRejectsAnInvalidOrMalformedRequestEvent()
     {
         var suffix = Guid.NewGuid().ToString("N");
 
@@ -439,7 +518,7 @@ public sealed class ProjectRegistrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ingestion_rejects_an_environment_longer_than_fifty_characters()
+    public async Task IngestionRejectsAnEnvironmentLongerThanFiftyCharacters()
     {
         var suffix = Guid.NewGuid().ToString("N");
 
@@ -484,7 +563,7 @@ public sealed class ProjectRegistrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ingestion_rejects_a_route_template_longer_than_2048_characters()
+    public async Task IngestionRejectsARouteTemplateLongerThan2048Characters()
     {
         var suffix = Guid.NewGuid().ToString("N");
 
@@ -529,7 +608,7 @@ public sealed class ProjectRegistrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ingestion_rejects_a_revoked_ingestion_key()
+    public async Task IngestionRejectsARevokedIngestionKey()
     {
         var suffix = Guid.NewGuid().ToString("N");
 
@@ -571,7 +650,7 @@ public sealed class ProjectRegistrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task replacing_an_ingestion_key_invalidates_the_previous_key()
+    public async Task ReplacingAnIngestionKeyInvalidatesThePreviousKey()
     {
         var suffix = Guid.NewGuid().ToString("N");
 
@@ -622,7 +701,7 @@ public sealed class ProjectRegistrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task replacing_an_ingestion_key_allows_ingestion_with_the_new_key()
+    public async Task ReplacingAnIngestionKeyAllowsIngestionWithTheNewKey()
     {
         var suffix = Guid.NewGuid().ToString("N");
 
@@ -676,7 +755,7 @@ public sealed class ProjectRegistrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ingestion_persists_a_valid_request_event()
+    public async Task IngestionPersistsAValidRequestEvent()
     {
         var suffix = Guid.NewGuid().ToString("N");
 
@@ -748,6 +827,8 @@ public sealed record RotateIngestionKeyResponseDto(string IngestionKey);
 
 public sealed class RunningDatabaseApiFactory : WebApplicationFactory<Program>
 {
+    public ScriptedHealthHandler HealthHandler { get; } = new();
+
     public async Task SeedOwnerAsync()
     {
         using var scope = Services.CreateScope();
@@ -788,6 +869,12 @@ public sealed class RunningDatabaseApiFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
+        builder.ConfigureTestServices(services =>
+        {
+            services
+                .AddHttpClient("availability")
+                .ConfigurePrimaryHttpMessageHandler(() => HealthHandler);
+        });
         builder.ConfigureAppConfiguration((_, configuration) =>
             configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
@@ -796,5 +883,29 @@ public sealed class RunningDatabaseApiFactory : WebApplicationFactory<Program>
                 ["AvailabilityProbe:IntervalMilliseconds"] = "100",
                 ["AvailabilityProbe:TimeoutMilliseconds"] = "25",
             }));
+    }
+}
+
+public sealed class ScriptedHealthHandler : HttpMessageHandler
+{
+    public bool IsHealthy { get; set; } = true;
+
+    protected override Task<HttpResponseMessage> SendAsync(
+        HttpRequestMessage request,
+        CancellationToken cancellationToken)
+    {
+        if (request.RequestUri?.Host != "health.example")
+        {
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)
+            {
+                RequestMessage = request,
+            });
+        }
+
+        return Task.FromResult(new HttpResponseMessage(
+            IsHealthy ? HttpStatusCode.OK : HttpStatusCode.ServiceUnavailable)
+        {
+            RequestMessage = request,
+        });
     }
 }

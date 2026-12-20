@@ -253,6 +253,28 @@ namespace api.Migrations
                     b.ToTable("RequestEvents");
                 });
 
+            modelBuilder.Entity("api.src.Modules.Projects.Entities.AvailabilityIncidentModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId", "StartedAt");
+
+                    b.ToTable("AvailabilityIncidents");
+                });
+
             modelBuilder.Entity("api.src.Modules.Projects.Entities.ProjectModel", b =>
                 {
                     b.Property<Guid>("Id")

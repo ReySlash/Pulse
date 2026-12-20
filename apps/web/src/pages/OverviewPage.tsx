@@ -41,7 +41,10 @@ export function OverviewPage({ onUnauthorized }: OverviewPageProps) {
   const [successOpen, setSuccessOpen] = useState(false);
   const [metricsRange, setMetricsRange] = useState("24h");
 
+  // Query client for cache invalidation
   const queryClient = useQueryClient();
+
+  // Query for projects
   const projectsQuery = useQuery({
     queryKey: ["projects"],
     queryFn: async () => {
@@ -61,6 +64,8 @@ export function OverviewPage({ onUnauthorized }: OverviewPageProps) {
   });
   const projects = projectsQuery.data ?? [];
   const project = projects[0];
+
+  // Query for project metrics
   const metricsQuery = useQuery({
     queryKey: ["project-metrics", project?.id, metricsRange],
     queryFn: async () => {

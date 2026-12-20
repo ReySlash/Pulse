@@ -52,6 +52,11 @@ builder.Services.AddScoped<ProjectMetricsService>();
 builder.Services.AddScoped<ProjectRepository>();
 builder.Services.AddScoped<RequestEventRepository>();
 builder.Services.AddSingleton<IngestionKeyService>();
+builder.Services.AddHttpClient();
+builder.Services.Configure<AvailabilityProbeOptions>(
+    builder.Configuration.GetSection("AvailabilityProbe"));
+builder.Services.AddScoped<AvailabilityProbeService>();
+builder.Services.AddHostedService<AvailabilityProbeWorker>();
 
 var app = builder.Build();
 

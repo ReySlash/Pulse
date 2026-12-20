@@ -25,7 +25,12 @@ public sealed class ProjectService(
 
         return project is null
             ? null
-            : new ProjectAvailabilityResponse(project.AvailabilityStatus, []);
+            : new ProjectAvailabilityResponse(
+                project.AvailabilityStatus,
+                project.AvailabilityIncidentStartedAt is null
+                    ? []
+                    : [new ProjectAvailabilityIncidentResponse(
+                        project.AvailabilityIncidentStartedAt.Value)]);
     }
 
     public async Task<string?> RotateIngestionKeyAsync(

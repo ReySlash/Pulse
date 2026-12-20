@@ -9,5 +9,7 @@ public sealed class ProjectModel
     public required string HealthUrl { get; set; }
     public required string IngestionKeyHash { get; set; }
     public required string AvailabilityStatus { get; set; }
+    public int ConsecutiveProbeFailures { get; set; }
+    public DateTimeOffset? AvailabilityIncidentStartedAt { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
 }

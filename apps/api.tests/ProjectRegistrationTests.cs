@@ -217,6 +217,48 @@ public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiF
     }
 
     [Fact]
+    public async Task failed_or_unhealthy_probe_after_three_attempts_opens_active_incident()
+    {
+        var login = await client.PostAsJsonAsync(
+            "/api/v1/auth/login?useCookies=true",
+            new { email = "owner@example.test", password = "pulse-test-password" });
+
+        Assert.True(login.IsSuccessStatusCode, $"Login status: {login.StatusCode}");
+
+        var registration = await client.PostAsJsonAsync(
+            "/api/v1/projects",
+            new
+            {
+                name = $"Unavailable {Guid.NewGuid():N}",
+                slug = $"unavailable-{Guid.NewGuid():N}",
+                environment = "production",
+                healthUrl = "https://127.0.0.1:1/health",
+            });
+
+        Assert.Equal(HttpStatusCode.Created, registration.StatusCode);
+
+        var project = await registration.Content.ReadFromJsonAsync<RegisterProjectResponseDto>();
+        var deadline = DateTimeOffset.UtcNow.AddSeconds(5);
+
+        while (DateTimeOffset.UtcNow < deadline)
+        {
+            var response = await client.GetAsync(
+                $"/api/v1/projects/{project!.Id}/availability");
+            using var availability = await response.Content.ReadFromJsonAsync<JsonDocument>();
+
+            if (availability!.RootElement.GetProperty("status").GetString() == "unavailable")
+            {
+                Assert.NotEmpty(availability.RootElement.GetProperty("incidents").EnumerateArray());
+                return;
+            }
+
+            await Task.Delay(50);
+        }
+
+        Assert.Fail("The project did not become unavailable after repeated failed probes.");
+    }
+
+    [Fact]
     public async Task registration_rejects_a_project_name_shorter_than_three_characters()
     {
         var login = await client.PostAsJsonAsync(
@@ -750,6 +792,8 @@ public sealed class RunningDatabaseApiFactory : WebApplicationFactory<Program>
             {
                 ["ConnectionStrings:DefaultConnection"] =
                     $"Host=localhost;Port=5432;Database={Environment.GetEnvironmentVariable("POSTGRES_DB")};Username={Environment.GetEnvironmentVariable("POSTGRES_USER")};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD")}",
+                ["AvailabilityProbe:IntervalMilliseconds"] = "100",
+                ["AvailabilityProbe:TimeoutMilliseconds"] = "25",
             }));
     }
 }

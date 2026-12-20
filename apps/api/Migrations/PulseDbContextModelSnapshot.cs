@@ -259,10 +259,16 @@ namespace api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                b.Property<string>("AvailabilityStatus")
+                    b.Property<DateTimeOffset?>("AvailabilityIncidentStartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("AvailabilityStatus")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
+
+                    b.Property<int>("ConsecutiveProbeFailures")
+                        .HasColumnType("integer");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");

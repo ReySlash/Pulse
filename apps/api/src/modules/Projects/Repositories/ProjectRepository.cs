@@ -25,6 +25,27 @@ public sealed class ProjectRepository(PulseDbContext db)
             .ToListAsync(cancellationToken);
     }
 
+    public async Task UpdateAvailabilityAsync(
+        Guid projectId,
+        string status,
+        int consecutiveProbeFailures,
+        DateTimeOffset? incidentStartedAt,
+        CancellationToken cancellationToken)
+    {
+        await db.Projects
+            .Where(project => project.Id == projectId)
+            .ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(project => project.AvailabilityStatus, status)
+                    .SetProperty(
+                        project => project.ConsecutiveProbeFailures,
+                        consecutiveProbeFailures)
+                    .SetProperty(
+                        project => project.AvailabilityIncidentStartedAt,
+                        incidentStartedAt),
+                cancellationToken);
+    }
+
     public async Task<bool> RotateIngestionKeyAsync(
         Guid projectId,
         string ingestionKeyHash,

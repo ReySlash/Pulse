@@ -27,6 +27,8 @@ public sealed class PulseDbContext(DbContextOptions<PulseDbContext> options)
             entity.Property(project => project.AvailabilityStatus)
                 .HasMaxLength(20)
                 .IsRequired();
+            entity.Property(project => project.ConsecutiveProbeFailures).IsRequired();
+            entity.Property(project => project.AvailabilityIncidentStartedAt);
             entity.Property(project => project.CreatedAt).IsRequired();
             entity.HasIndex(project => project.Slug).IsUnique();
         });

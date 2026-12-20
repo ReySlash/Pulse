@@ -7,6 +7,7 @@ import { Button } from "../../../components/ui/button";
 import { DialogClose } from "../../../components/ui/dialog";
 import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
+import { ApiError, requestJson } from "../../lib/api";
 
 export type RegisteredProject = {
   id: string;
@@ -19,10 +20,12 @@ export type RegisteredProject = {
 
 type ProjectRegistrationFormProps = {
   onRegistered?: (project: RegisteredProject) => void;
+  onUnauthorized?: () => void;
 };
 
 export function ProjectRegistrationForm({
   onRegistered,
+  onUnauthorized,
 }: ProjectRegistrationFormProps) {
   const [projectName, setProjectName] = useState("");
   const [projectSlug, setProjectSlug] = useState("");
@@ -34,10 +37,8 @@ export function ProjectRegistrationForm({
     setRegistrationError("");
 
     try {
-      const response = await fetch("http://127.0.0.1:8080/api/v1/projects", {
+      const project = await requestJson<RegisteredProject>("/api/v1/projects", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify({
           name: projectName,
           slug: projectSlug || undefined,
@@ -46,21 +47,20 @@ export function ProjectRegistrationForm({
         }),
       });
 
-      if (response.ok) {
-        const project = await response.json();
-        onRegistered?.(project);
-        setProjectName("");
-        setProjectSlug("");
-        setHealthUrl("");
-      } else if (response.status === 409) {
+      onRegistered?.(project);
+      setProjectName("");
+      setProjectSlug("");
+      setHealthUrl("");
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        onUnauthorized?.();
+      } else if (error instanceof ApiError && error.status === 409) {
         setRegistrationError("A project with this slug already exists.");
-      } else if (response.status >= 500) {
-        setRegistrationError("Service is temporarily unavailable.");
-      } else {
+      } else if (error instanceof ApiError && error.status < 500) {
         setRegistrationError("Please check the project details.");
+      } else {
+        setRegistrationError("Service is temporarily unavailable.");
       }
-    } catch {
-      setRegistrationError("Service is temporarily unavailable.");
     }
   }
 

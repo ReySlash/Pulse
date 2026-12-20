@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ProjectRegistrationForm,
   type RegisteredProject,
@@ -13,6 +14,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../../components/ui/dialog";
+import { ApiError, requestJson } from "../lib/api";
 
 type Project = {
   id: string;
@@ -28,55 +30,62 @@ type ProjectMetrics = {
   p95Duration: number;
 };
 
-export function OverviewPage() {
-  const [projects, setProjects] = useState<Project[]>([]);
+type OverviewPageProps = {
+  onUnauthorized: () => void;
+};
+
+export function OverviewPage({ onUnauthorized }: OverviewPageProps) {
   const [registrationOpen, setRegistrationOpen] = useState(false);
   const [registeredProject, setRegisteredProject] =
     useState<RegisteredProject | null>(null);
   const [successOpen, setSuccessOpen] = useState(false);
   const [metricsRange, setMetricsRange] = useState("24h");
-  const [metrics, setMetrics] = useState<ProjectMetrics | null>(null);
 
-  useEffect(() => {
-    fetch("http://127.0.0.1:8080/api/v1/projects", {
-      credentials: "include",
-    })
-      .then(async (response) => {
-        if (!response.ok) {
-          return;
+  const queryClient = useQueryClient();
+  const projectsQuery = useQuery({
+    queryKey: ["projects"],
+    queryFn: async () => {
+      try {
+        const result = await requestJson<{ projects?: Project[] }>(
+          "/api/v1/projects",
+        );
+        return result.projects ?? [];
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 401) {
+          onUnauthorized();
         }
-
-        const result = await response.json();
-        setProjects(result.projects ?? []);
-      })
-      .catch(() => setProjects([]));
-  }, []);
-
-  useEffect(() => {
-    const project = projects[0];
-
-    if (!project) {
-      return;
-    }
-
-    fetch(
-      `http://127.0.0.1:8080/api/v1/projects/${project.id}/metrics?range=${metricsRange}`,
-      { credentials: "include" },
-    )
-      .then(async (response) => {
-        if (!response.ok) {
-          setMetrics(null);
-          return;
+        throw error;
+      }
+    },
+    retry: false,
+  });
+  const projects = projectsQuery.data ?? [];
+  const project = projects[0];
+  const metricsQuery = useQuery({
+    queryKey: ["project-metrics", project?.id, metricsRange],
+    queryFn: async () => {
+      try {
+        return await requestJson<ProjectMetrics>(
+          `/api/v1/projects/${project!.id}/metrics?range=${metricsRange}`,
+        );
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 401) {
+          onUnauthorized();
         }
-
-        setMetrics(await response.json());
-      })
-      .catch(() => setMetrics(null));
-  }, [metricsRange, projects]);
+        throw error;
+      }
+    },
+    enabled: Boolean(project),
+    retry: false,
+  });
+  const metrics = metricsQuery.data ?? null;
 
   function handleRegistered(project: RegisteredProject) {
     setRegisteredProject(project);
-    setProjects((currentProjects) => [project, ...currentProjects]);
+    queryClient.setQueryData<Project[]>(
+      ["projects"],
+      (currentProjects = []) => [project, ...currentProjects],
+    );
     setRegistrationOpen(false);
     setSuccessOpen(true);
   }
@@ -105,7 +114,10 @@ export function OverviewPage() {
                 Add a production project for monitoring.
               </DialogDescription>
             </DialogHeader>
-            <ProjectRegistrationForm onRegistered={handleRegistered} />
+            <ProjectRegistrationForm
+              onRegistered={handleRegistered}
+              onUnauthorized={onUnauthorized}
+            />
           </DialogContent>
         </Dialog>
         <Dialog open={successOpen} onOpenChange={setSuccessOpen}>
@@ -147,7 +159,10 @@ export function OverviewPage() {
             </div>
           </DialogContent>
         </Dialog>
-        <section aria-label="Request metrics" className="mt-10 rounded-2xl border border-border bg-card p-6">
+        <section
+          aria-label="Request metrics"
+          className="mt-10 rounded-2xl border border-border bg-card p-6"
+        >
           <div className="flex items-center justify-between gap-4">
             <h2 className="text-lg font-semibold">Request metrics</h2>
             <label className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -164,37 +179,61 @@ export function OverviewPage() {
               </select>
             </label>
           </div>
-          {metrics && metrics.requestVolume > 0 ? (
+          {metricsQuery.isError ? (
+            <p role="alert" className="mt-6 text-destructive">
+              Service is temporarily unavailable.
+            </p>
+          ) : metrics && metrics.requestVolume > 0 ? (
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
               <div className="rounded-xl border border-border p-4">
                 <p className="text-sm text-muted-foreground">Request volume</p>
-                <p className="mt-2 text-2xl font-semibold">{metrics.requestVolume}</p>
+                <p className="mt-2 text-2xl font-semibold">
+                  {metrics.requestVolume}
+                </p>
               </div>
               <div className="rounded-xl border border-border p-4">
                 <p className="text-sm text-muted-foreground">5xx error rate</p>
-                <p className="mt-2 text-2xl font-semibold">{metrics.errorRate}</p>
+                <p className="mt-2 text-2xl font-semibold">
+                  {metrics.errorRate}
+                </p>
               </div>
               <div className="rounded-xl border border-border p-4">
                 <p className="text-sm text-muted-foreground">p95 duration</p>
-                <p className="mt-2 text-2xl font-semibold">{metrics.p95Duration} ms</p>
+                <p className="mt-2 text-2xl font-semibold">
+                  {metrics.p95Duration} ms
+                </p>
               </div>
             </div>
           ) : (
-            <p className="mt-6 text-muted-foreground">No telemetry for this time range.</p>
+            <p className="mt-6 text-muted-foreground">
+              No telemetry for this time range.
+            </p>
           )}
         </section>
         <section className="mt-10 grid gap-4">
-          {projects.map((project) => (
-            <div
-              className="rounded-2xl border border-border bg-card p-6"
-              key={project.id}
-            >
-              <p className="font-medium text-foreground">{project.name}</p>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {project.slug} · {project.environment}
-              </p>
-            </div>
-          ))}
+          {projectsQuery.isPending && (
+            <p role="status" className="text-muted-foreground">
+              Loading projects...
+            </p>
+          )}
+          {projectsQuery.isError && (
+            <p role="alert" className="text-destructive">
+              Service is temporarily unavailable.
+            </p>
+          )}
+          {!projectsQuery.isPending &&
+            !projectsQuery.isError &&
+            projects.map((project) => (
+              <div
+                className="rounded-2xl border border-border bg-card p-6"
+                key={project.id}
+              >
+                <p className="font-medium text-foreground">{project.name}</p>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {project.slug} · {project.environment}
+                </p>
+              </div>
+            ))}
         </section>
         <div className="mt-12 grid gap-4 sm:grid-cols-3">
           {[

@@ -15,7 +15,8 @@ using Xunit;
 
 namespace api.tests;
 
-public sealed class ProjectRegistrationTests : IClassFixture<RunningDatabaseApiFactory>, IAsyncLifetime
+[Collection("Running database")]
+public sealed class ProjectRegistrationTests : IAsyncLifetime
 {
     private readonly HttpClient client;
     private readonly RunningDatabaseApiFactory factory;

@@ -216,7 +216,9 @@ jobs:
         run: dotnet restore apps/api.tests/api.tests.csproj
 
       - name: Seed test owner through API test fixture
-        run: dotnet test apps/api.tests/api.tests.csproj --configuration Release --no-restore
+        run: >-
+          dotnet test apps/api.tests/api.tests.csproj --configuration Release --no-restore
+          --filter FullyQualifiedName~api.tests.ProjectRegistrationTests.registered_kinetiq_appears_in_authenticated_overview
 
       - name: Build API
         run: dotnet build apps/api/api.csproj --configuration Release --no-restore

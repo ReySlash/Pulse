@@ -88,4 +88,3 @@ Each endpoint change requires focused API tests, OpenAPI verification, and a `.h
 - The current API has no availability or exception persistence model, so those stories require data-model decisions in addition to endpoint work.
 - The project update and archive semantics need confirmation before implementation.
 - Exception grouping identity needs confirmation before the API contract is fixed.
-

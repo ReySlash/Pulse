@@ -52,6 +52,7 @@ builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<IProjectMetricsService, ProjectMetricsService>();
 builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
 builder.Services.AddScoped<IRequestEventRepository, RequestEventRepository>();
+builder.Services.AddScoped<IExceptionEventRepository, ExceptionEventRepository>();
 builder.Services.AddSingleton<IIngestionKeyService, IngestionKeyService>();
 builder.Services.AddScoped<IIngestionService, IngestionService>();
 builder.Services.AddHttpClient();

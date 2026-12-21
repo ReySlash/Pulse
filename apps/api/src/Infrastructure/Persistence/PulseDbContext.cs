@@ -12,6 +12,7 @@ public sealed class PulseDbContext(DbContextOptions<PulseDbContext> options)
     public DbSet<ProjectModel> Projects => Set<ProjectModel>();
     public DbSet<AvailabilityIncidentModel> AvailabilityIncidents => Set<AvailabilityIncidentModel>();
     public DbSet<RequestEventModel> RequestEvents => Set<RequestEventModel>();
+    public DbSet<ExceptionEventModel> ExceptionEvents => Set<ExceptionEventModel>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -63,6 +64,23 @@ public sealed class PulseDbContext(DbContextOptions<PulseDbContext> options)
             {
                 incident.ProjectId,
                 incident.StartedAt,
+            });
+        });
+
+        builder.Entity<ExceptionEventModel>(entity =>
+        {
+            entity.HasKey(exceptionEvent => exceptionEvent.Id);
+            entity.Property(exceptionEvent => exceptionEvent.Type).IsRequired();
+            entity.Property(exceptionEvent => exceptionEvent.Message).IsRequired();
+            entity.Property(exceptionEvent => exceptionEvent.StackTrace).IsRequired();
+            entity.Property(exceptionEvent => exceptionEvent.RouteTemplate).IsRequired();
+            entity.Property(exceptionEvent => exceptionEvent.Environment).IsRequired();
+            entity.Property(exceptionEvent => exceptionEvent.Timestamp).IsRequired();
+            entity.Property(exceptionEvent => exceptionEvent.StatusCode).IsRequired();
+            entity.HasIndex(exceptionEvent => new
+            {
+                exceptionEvent.ProjectId,
+                exceptionEvent.Timestamp,
             });
         });
     }

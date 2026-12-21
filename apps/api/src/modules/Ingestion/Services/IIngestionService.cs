@@ -8,4 +8,9 @@ public interface IIngestionService
         string rawKey,
         IngestRequestTelemetryRequestDto telemetry,
         CancellationToken cancellationToken);
+
+    Task<bool> IngestExceptionAsync(
+        string rawKey,
+        IngestExceptionTelemetryRequestDto telemetry,
+        CancellationToken cancellationToken);
 }

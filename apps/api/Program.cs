@@ -50,6 +50,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<IProjectMetricsService, ProjectMetricsService>();
+builder.Services.AddScoped<IExceptionService, ExceptionService>();
 builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
 builder.Services.AddScoped<IRequestEventRepository, RequestEventRepository>();
 builder.Services.AddScoped<IExceptionEventRepository, ExceptionEventRepository>();

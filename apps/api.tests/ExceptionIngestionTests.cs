@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Xunit;
 
@@ -169,5 +170,67 @@ public sealed class ExceptionIngestionTests : IAsyncLifetime
         var response = await client.SendAsync(ingestionRequest);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ExceptionGroupsAreGroupedByTypeMessageAndRouteWithCounts()
+    {
+        var suffix = Guid.NewGuid().ToString("N");
+
+        var login = await client.PostAsJsonAsync(
+            "/api/v1/auth/login?useCookies=true",
+            new { email = "owner@example.test", password = "pulse-test-password" });
+        Assert.True(login.IsSuccessStatusCode, $"Login status: {login.StatusCode}");
+
+        var registration = await client.PostAsJsonAsync(
+            "/api/v1/projects",
+            new
+            {
+                name = $"Kinetiq {suffix}",
+                environment = "production",
+                healthUrl = "https://kinetiq.example/health",
+            });
+        var project = await registration.Content
+            .ReadFromJsonAsync<RegisterProjectDetailsResponseDto>();
+        Assert.NotNull(project);
+
+        foreach (var exception in new[]
+        {
+            new { type = "OrderNotFoundError", message = "Order was not found.", route = "/orders/:id" },
+            new { type = "OrderNotFoundError", message = "Order was not found.", route = "/orders/:id" },
+            new { type = "OrderNotFoundError", message = "Order was not found.", route = "/customers/:id" },
+        })
+        {
+            using var request = new HttpRequestMessage(
+                HttpMethod.Post,
+                "/api/v1/ingestion/exceptions")
+            {
+                Content = JsonContent.Create(new
+                {
+                    timestamp = DateTimeOffset.UtcNow,
+                    exception.type,
+                    exception.message,
+                    stackTrace = "Error: failure",
+                    routeTemplate = exception.route,
+                    statusCode = 500,
+                    environment = "production",
+                }),
+            };
+            request.Headers.Add("X-Ingestion-Key", project!.IngestionKey);
+            Assert.Equal(HttpStatusCode.Accepted, (await client.SendAsync(request)).StatusCode);
+        }
+
+        var response = await client.GetAsync($"/api/v1/projects/{project.Id}/exceptions");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var document = await response.Content.ReadFromJsonAsync<JsonDocument>();
+        var groups = document!.RootElement.GetProperty("groups").EnumerateArray().ToArray();
+
+        Assert.Equal(2, groups.Length);
+        Assert.Contains(groups, group =>
+            group.GetProperty("type").GetString() == "OrderNotFoundError"
+            && group.GetProperty("message").GetString() == "Order was not found."
+            && group.GetProperty("route").GetString() == "/orders/:id"
+            && group.GetProperty("count").GetInt32() == 2);
     }
 }

@@ -71,6 +71,20 @@ public static class ProjectEndpoints
                 });
             }).RequireAuthorization();
 
+        app.MapGet(
+            "/api/v1/projects/{projectId:guid}/exceptions",
+            async (
+                Guid projectId,
+                IExceptionService service,
+                CancellationToken cancellationToken) =>
+            {
+                var groups = await service.ListGroupsAsync(
+                    projectId,
+                    cancellationToken);
+
+                return Results.Ok(new { groups });
+            }).RequireAuthorization();
+
         app.MapPost(
             "/api/v1/projects/{projectId:guid}/ingestion-key/rotate",
             async (

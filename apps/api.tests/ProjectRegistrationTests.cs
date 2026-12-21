@@ -291,7 +291,7 @@ public sealed class ProjectRegistrationTests : IAsyncLifetime
             // Get the created project
             var project = await registration.Content.ReadFromJsonAsync<RegisterProjectResponseDto>();
             var deadline = DateTimeOffset.UtcNow.AddSeconds(5);
-            
+
             // Wait for the project to become unavailable
             while (DateTimeOffset.UtcNow < deadline)
             {

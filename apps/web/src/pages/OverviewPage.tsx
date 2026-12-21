@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ProjectRegistrationForm,
   type RegisteredProject,
@@ -12,113 +11,37 @@ import {
   DialogClose,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "../../components/ui/dialog";
-import { ApiError, requestJson } from "../lib/api";
-
-type Project = {
-  id: string;
-  name: string;
-  slug: string;
-  environment: string;
-  healthUrl: string;
-};
-
-type ProjectMetrics = {
-  requestVolume: number;
-  errorRate: number;
-  p95Duration: number;
-};
-
-type ProjectAvailability = {
-  status: "unknown" | "available" | "unavailable";
-  incidents: Array<{
-    startedAt: string;
-    resolvedAt: string | null;
-  }>;
-};
+import {
+  useProjectAvailability,
+  useProjectMetrics,
+  useProjects,
+} from "../features/projects/hooks";
 
 type OverviewPageProps = {
   onUnauthorized: () => void;
 };
 
 export function OverviewPage({ onUnauthorized }: OverviewPageProps) {
-  const [registrationOpen, setRegistrationOpen] = useState(false);
   const [registeredProject, setRegisteredProject] =
     useState<RegisteredProject | null>(null);
   const [successOpen, setSuccessOpen] = useState(false);
   const [metricsRange, setMetricsRange] = useState("24h");
 
-  // Query client for cache invalidation
-  const queryClient = useQueryClient();
-
-  // Query for projects
-  const projectsQuery = useQuery({
-    queryKey: ["projects"],
-    queryFn: async () => {
-      try {
-        const result = await requestJson<{ projects?: Project[] }>(
-          "/api/v1/projects",
-        );
-        return result.projects ?? [];
-      } catch (error) {
-        if (error instanceof ApiError && error.status === 401) {
-          onUnauthorized();
-        }
-        throw error;
-      }
-    },
-    retry: false,
-  });
+  const projectsQuery = useProjects({ onUnauthorized });
   const projects = projectsQuery.data ?? [];
   const project = projects[0];
-
-  // Query for project metrics
-  const metricsQuery = useQuery({
-    queryKey: ["project-metrics", project?.id, metricsRange],
-    queryFn: async () => {
-      try {
-        return await requestJson<ProjectMetrics>(
-          `/api/v1/projects/${project!.id}/metrics?range=${metricsRange}`,
-        );
-      } catch (error) {
-        if (error instanceof ApiError && error.status === 401) {
-          onUnauthorized();
-        }
-        throw error;
-      }
-    },
-    enabled: Boolean(project),
-    retry: false,
+  const metricsQuery = useProjectMetrics(project?.id, metricsRange, {
+    onUnauthorized,
   });
   const metrics = metricsQuery.data ?? null;
-
-  const availabilityQuery = useQuery({
-    queryKey: ["project-availability", project?.id],
-    queryFn: async () => {
-      try {
-        return await requestJson<ProjectAvailability>(
-          `/api/v1/projects/${project!.id}/availability`,
-        );
-      } catch (error) {
-        if (error instanceof ApiError && error.status === 401) {
-          onUnauthorized();
-        }
-        throw error;
-      }
-    },
-    enabled: Boolean(project),
-    retry: false,
+  const availabilityQuery = useProjectAvailability(project?.id, {
+    onUnauthorized,
   });
   const availability = availabilityQuery.data ?? null;
 
   function handleRegistered(project: RegisteredProject) {
     setRegisteredProject(project);
-    queryClient.setQueryData<Project[]>(
-      ["projects"],
-      (currentProjects = []) => [project, ...currentProjects],
-    );
-    setRegistrationOpen(false);
     setSuccessOpen(true);
   }
 
@@ -135,23 +58,10 @@ export function OverviewPage({ onUnauthorized }: OverviewPageProps) {
           Your private operational workspace is ready. Projects and telemetry
           will appear here in the next milestones.
         </p>
-        <Dialog open={registrationOpen} onOpenChange={setRegistrationOpen}>
-          <DialogTrigger
-            render={<Button type="button">Add new project</Button>}
-          />
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Add new project</DialogTitle>
-              <DialogDescription>
-                Add a production project for monitoring.
-              </DialogDescription>
-            </DialogHeader>
-            <ProjectRegistrationForm
-              onRegistered={handleRegistered}
-              onUnauthorized={onUnauthorized}
-            />
-          </DialogContent>
-        </Dialog>
+        <ProjectRegistrationForm
+          onRegistered={handleRegistered}
+          onUnauthorized={onUnauthorized}
+        />
         <Dialog open={successOpen} onOpenChange={setSuccessOpen}>
           <DialogContent className="gap-2">
             <DialogHeader>

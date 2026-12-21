@@ -1,0 +1,31 @@
+export type Project = {
+  id: string;
+  name: string;
+  slug: string;
+  environment: string;
+  healthUrl: string;
+};
+
+export type RegisteredProject = Project & {
+  ingestionKey: string;
+};
+
+export type RegisterProjectInput = {
+  projectName: string;
+  projectSlug: string;
+  healthUrl: string;
+};
+
+export type ProjectMetrics = {
+  requestVolume: number;
+  errorRate: number;
+  p95Duration: number;
+};
+
+export type ProjectAvailability = {
+  status: "unknown" | "available" | "unavailable";
+  incidents: Array<{
+    startedAt: string;
+    resolvedAt: string | null;
+  }>;
+};

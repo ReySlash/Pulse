@@ -18,7 +18,7 @@ This document records the backend refactor plan. It does not change the API.
 - Ingestion authentication loads all projects and verifies each stored key in memory.
 - Current project data includes identity, environment, health URL, hashed ingestion key, and creation time.
 - Current request data includes timestamp, route template, status code, duration, environment, and project ID.
-- Availability, exception, retention, project update, and archive behavior are not implemented.
+- Exception, retention, project update, and archive behavior are not implemented.
 
 ## API conventions for the refactor
 
@@ -57,7 +57,19 @@ Retention remains a separate product story. Raw request and exception events exp
 
 ### Availability
 
-Add a health-probe resource contract that represents the configured health URL, probe outcomes, current availability state, and incident history. The approved incident rule is three consecutive failed or unhealthy probes to open an incident and one successful probe to resolve it.
+Implemented for the current availability story:
+
+- Health probes run against each registered HTTPS health URL every 60 seconds
+  with a two-second timeout.
+- Three consecutive failed or unhealthy probes open an active incident; one
+  subsequent successful probe resolves it.
+- `GET /api/v1/projects/{projectId}/availability` exposes current status and
+  incident history.
+
+The API contract represents the configured health URL, probe outcomes, current
+availability state, and incident history. The approved incident rule is three
+consecutive failed or unhealthy probes to open an incident and one successful
+probe to resolve it.
 
 The API contract must distinguish current status from historical incidents and must be safe to refresh from the project detail dashboard.
 
@@ -75,7 +87,7 @@ Create a separate integration story for the Kinetiq sender package and non-block
 
 1. Stabilize project and metrics DTOs, service interfaces, OpenAPI metadata, and centralized Problem Details behavior without changing approved endpoint outcomes.
 2. Add project health URL update and archive contracts.
-3. Add health probes and incident history.
+3. Add health probes and incident history. Completed for the current story.
 4. Add exception ingestion, grouping, and detail contracts.
 5. Implement retention for raw telemetry while preserving aggregates and availability history.
 6. Implement the non-blocking Kinetiq sender integration.

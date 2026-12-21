@@ -1,6 +1,6 @@
 # Pulse current state
 
-Last reviewed: 2026-12-18
+Last reviewed: 2026-12-21
 
 This is a concise implementation map for the current rewrite. Product scope and
 acceptance criteria remain in `docs/product/` and GitHub Issues; this document
@@ -8,12 +8,12 @@ should describe the code as it exists, not become a second requirements document
 
 ## Product status
 
-Pulse is a private, single-owner operations dashboard. The current vertical slices
-cover authentication, registering production projects, and receiving Kinetiq
-request telemetry. Registered projects remain visible after a page reload.
+Pulse is a private, single-owner operations dashboard. The current vertical
+slices cover authentication, registering production projects, receiving Kinetiq
+request telemetry, and monitoring project availability. Registered projects
+remain visible after a page reload.
 
-The next monitoring capabilities—availability history and exception reporting—are
-planned product scope but are not implemented in this slice.
+Exception reporting and raw telemetry retention remain planned product scope.
 
 ## Repository shape
 
@@ -76,6 +76,18 @@ closed with `OK` or the close control.
   no-telemetry message when the selected range has no requests.
 - Automatic dashboard refresh is intentionally out of scope.
 
+### Availability
+
+- Each registered project's HTTPS health URL is probed every 60 seconds with a
+  two-second timeout.
+- Three consecutive failed or unhealthy probes mark a project unavailable and
+  open an active availability incident.
+- A subsequent successful probe marks the project available and resolves the
+  active incident while preserving incident history.
+- `GET /api/v1/projects/{projectId}/availability` returns the current status and
+  incident history for the authenticated project.
+- The overview displays the current availability state and incident dates.
+
 ## Architecture decisions
 
 - Keep the implementation as a minimal API and evolve the structure from real
@@ -123,9 +135,8 @@ and whitespace checks passed.
 
 ## Pending product areas
 
-The approved MVP still includes the Kinetiq sender integration, health probes,
-availability and incident history, grouped exceptions, and raw telemetry
-retention. Their detailed behavior remains
+The approved MVP still includes the Kinetiq sender integration, grouped
+exceptions, and raw telemetry retention. Their detailed behavior remains
 governed by the story stack and should be implemented one vertical slice at a
 time.
 
@@ -135,6 +146,7 @@ retention operations, and exception-detail navigation.
 
 ## Branch and delivery notes
 
-The current story branch contains the project-registration and telemetry-ingestion
-stories and their API test coverage. `main` and `preview` contain the earlier
-project-registration implementation. Do not force-push or rewrite shared branches.
+The current story branch contains the project-registration, telemetry-ingestion,
+availability, and frontend shell refactor work with API and frontend test
+coverage. `main` and `preview` contain the earlier project-registration
+implementation. Do not force-push or rewrite shared branches.

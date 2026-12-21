@@ -88,6 +88,6 @@ Each slice is independently testable and stops for owner review before the next 
 
 ## Dependencies and boundaries
 
-The current API supports authentication, project registration/listing, ingestion-key rotation, request ingestion, and request metrics. Availability, incident history, exception groups/details, health URL updates, and archive behavior require confirmed API contracts before their frontend slices can be completed.
+The current API supports authentication, project registration/listing, ingestion-key rotation, request ingestion, request metrics, and availability incident history. Exception groups/details, health URL updates, and archive behavior require confirmed API contracts before their frontend slices can be completed.
 
 The refactor does not add notifications, non-production monitoring, public registration, teams, billing, AI/MCP, or browser analytics.

@@ -87,7 +87,7 @@ public static class ProjectEndpoints
 
                 return Results.Ok(new { groups });
             }).RequireAuthorization();
-            
+
         // Get Project's Exception Group Details by id
         app.MapGet(
             "/api/v1/projects/{projectId:guid}/exceptions/{groupId}",

@@ -87,10 +87,10 @@ public static class ProjectEndpoints
 
                 return Results.Ok(new { groups });
             }).RequireAuthorization();
-
-        // Get Project By Id
+            
+        // Get Project's Exception Group Details by id
         app.MapGet(
-            "/api/v1/projects/{projectId:guid}",
+            "/api/v1/projects/{projectId:guid}/exceptions/{groupId}",
             async (
                 Guid projectId,
                 string groupId,
@@ -106,7 +106,7 @@ public static class ProjectEndpoints
                     ? Results.NotFound()
                     : Results.Ok(details);
             }).RequireAuthorization();
-        
+
         // Rotate Project's Ingestion Key
         app.MapPost(
             "/api/v1/projects/{projectId:guid}/ingestion-key/rotate",

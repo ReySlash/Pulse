@@ -47,6 +47,14 @@ test("project_detail_displays_current_availability_and_incident_history", async 
     });
   });
 
+  await page.route(`**/api/v1/projects/${projectId}/exceptions`, async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ groups: [] }),
+    });
+  });
+
   await page.goto("http://127.0.0.1:5173/");
 
   await expect(page.getByRole("heading", { name: "Pulse overview" })).toBeVisible();

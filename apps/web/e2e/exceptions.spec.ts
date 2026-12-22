@@ -73,7 +73,9 @@ test("overview_displays_exception_groups_and_counts", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "Pulse overview" }),
   ).toBeVisible();
-  await expect(page.getByText("Exception groups")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Exception groups" }),
+  ).toBeVisible();
   await expect(page.getByText("OrderNotFoundError")).toBeVisible();
   await expect(page.getByText("Order was not found.")).toBeVisible();
   await expect(page.getByText("/orders/:id")).toBeVisible();

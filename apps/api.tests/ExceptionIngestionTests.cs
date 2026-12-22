@@ -233,4 +233,81 @@ public sealed class ExceptionIngestionTests : IAsyncLifetime
             && group.GetProperty("route").GetString() == "/orders/:id"
             && group.GetProperty("count").GetInt32() == 2);
     }
+
+    [Fact]
+    public async Task ExceptionGroupDetailsReturnFiveMostRecentExamplesNewestFirst()
+    {
+        // Arrange
+        var suffix = Guid.NewGuid().ToString("N");
+        var now = DateTimeOffset.UtcNow;
+
+        var login = await client.PostAsJsonAsync(
+            "/api/v1/auth/login?useCookies=true",
+            new { email = "owner@example.test", password = "pulse-test-password" });
+        Assert.True(login.IsSuccessStatusCode, $"Login status: {login.StatusCode}");
+
+        var registration = await client.PostAsJsonAsync(
+            "/api/v1/projects",
+            new
+            {
+                name = $"Kinetiq {suffix}",
+                environment = "production",
+                healthUrl = "https://kinetiq.example/health",
+            });
+        var project = await registration.Content
+            .ReadFromJsonAsync<RegisterProjectDetailsResponseDto>();
+        Assert.NotNull(project);
+
+        for (var index = 0; index < 6; index++)
+        {
+            using var request = new HttpRequestMessage(
+                HttpMethod.Post,
+                "/api/v1/ingestion/exceptions")
+            {
+                Content = JsonContent.Create(new
+                {
+                    timestamp = now.AddMinutes(-index),
+                    type = "OrderNotFoundError",
+                    message = "Order was not found.",
+                    stackTrace = $"Error: failure {index}",
+                    routeTemplate = "/orders/:id",
+                    statusCode = 500,
+                    environment = "production",
+                }),
+            };
+            request.Headers.Add("X-Ingestion-Key", project!.IngestionKey);
+            Assert.Equal(HttpStatusCode.Accepted, (await client.SendAsync(request)).StatusCode);
+        }
+
+        // Act
+        var groupsResponse = await client.GetAsync($"/api/v1/projects/{project.Id}/exceptions");
+        using var groupsDocument = await groupsResponse.Content.ReadFromJsonAsync<JsonDocument>();
+        var group = groupsDocument!.RootElement.GetProperty("groups")
+            .EnumerateArray()
+            .Single();
+        var groupId = group.GetProperty("id").GetString();
+
+        // Act
+        var response = await client.GetAsync(
+            $"/api/v1/projects/{project.Id}/exceptions/{groupId}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var document = await response.Content.ReadFromJsonAsync<JsonDocument>();
+        var root = document!.RootElement;
+        Assert.Equal(6, root.GetProperty("group").GetProperty("count").GetInt32());
+
+        var examples = root.GetProperty("examples").EnumerateArray().ToArray();
+        Assert.Equal(5, examples.Length);
+        Assert.Equal("Error: failure 0", examples[0].GetProperty("stackTrace").GetString());
+        Assert.Equal("Error: failure 4", examples[4].GetProperty("stackTrace").GetString());
+        Assert.All(examples, example =>
+        {
+            Assert.Equal("OrderNotFoundError", example.GetProperty("type").GetString());
+            Assert.Equal("Order was not found.", example.GetProperty("message").GetString());
+            Assert.Equal("/orders/:id", example.GetProperty("route").GetString());
+            Assert.Equal(500, example.GetProperty("statusCode").GetInt32());
+            Assert.Equal("production", example.GetProperty("environment").GetString());
+        });
+    }
 }

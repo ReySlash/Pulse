@@ -29,6 +29,7 @@ public static class ProjectEndpoints
             });
         }).RequireAuthorization();
 
+        // Get Project's Availability by id
         app.MapGet(
             "/api/v1/projects/{projectId:guid}/availability",
             async (
@@ -45,6 +46,7 @@ public static class ProjectEndpoints
                     : Results.Ok(availability);
             }).RequireAuthorization();
 
+        // Get Project's Metrics by id
         app.MapGet(
             "/api/v1/projects/{projectId:guid}/metrics",
             async (
@@ -71,6 +73,7 @@ public static class ProjectEndpoints
                 });
             }).RequireAuthorization();
 
+        // Get Project's Exceptions by id
         app.MapGet(
             "/api/v1/projects/{projectId:guid}/exceptions",
             async (
@@ -85,6 +88,26 @@ public static class ProjectEndpoints
                 return Results.Ok(new { groups });
             }).RequireAuthorization();
 
+        // Get Project By Id
+        app.MapGet(
+            "/api/v1/projects/{projectId:guid}",
+            async (
+                Guid projectId,
+                string groupId,
+                IExceptionService service,
+                CancellationToken cancellationToken) =>
+            {
+                var details = await service.GetGroupDetailsAsync(
+                    projectId,
+                    groupId,
+                    cancellationToken);
+
+                return details is null
+                    ? Results.NotFound()
+                    : Results.Ok(details);
+            }).RequireAuthorization();
+        
+        // Rotate Project's Ingestion Key
         app.MapPost(
             "/api/v1/projects/{projectId:guid}/ingestion-key/rotate",
             async (
@@ -101,7 +124,7 @@ public static class ProjectEndpoints
                     : Results.Ok(new { ingestionKey = rotation });
             }).RequireAuthorization();
 
-        // POST - REGISTER PROJECT
+        // POST - Create Project
         app.MapPost("/api/v1/projects", async (
             RegisterProjectRequestDto request,
             IProjectService service,

@@ -42,6 +42,31 @@ public sealed class ProjectRegistrationTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task SessionRequiresAuthentication()
+    {
+        var response = await client.GetAsync("/api/v1/auth/session");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task AuthenticatedSessionReturnsAuthenticatedState()
+    {
+        var login = await client.PostAsJsonAsync(
+            "/api/v1/auth/login?useCookies=true",
+            new { email = "owner@example.test", password = "pulse-test-password" });
+
+        Assert.True(login.IsSuccessStatusCode, $"Login status: {login.StatusCode}");
+
+        var response = await client.GetAsync("/api/v1/auth/session");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        using var session = await response.Content.ReadFromJsonAsync<JsonDocument>();
+        Assert.True(session!.RootElement.GetProperty("authenticated").GetBoolean());
+    }
+
+    [Fact]
     public async Task RegistrationGeneratesSlugFromProjectNameWhenSlugIsOmitted()
     {
         var suffix = Guid.NewGuid().ToString("N");

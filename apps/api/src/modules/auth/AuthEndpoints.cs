@@ -15,6 +15,11 @@ public static class AuthController
     {
         var authGroup = app.MapGroup(BaseRoute);
 
+        // Session endpoint - returns authentication status
+        authGroup.MapGet("/session", (HttpContext context) =>
+                Results.Ok(new { authenticated = context.User.Identity?.IsAuthenticated is true }))
+            .RequireAuthorization();
+
         authGroup.MapIdentityApi<UserModel>().AddEndpointFilter(async (context, next) =>
         {
             var request = context.HttpContext.Request;

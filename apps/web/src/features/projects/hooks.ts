@@ -3,6 +3,7 @@ import { ApiError, requestJson } from "../../lib/api";
 import type {
   Project,
   ProjectAvailability,
+  ProjectExceptionGroup,
   ProjectMetrics,
   RegisterProjectInput,
   RegisteredProject,
@@ -69,6 +70,28 @@ export function useProjectAvailability(
         return await requestJson<ProjectAvailability>(
           `/api/v1/projects/${projectId}/availability`,
         );
+      } catch (error) {
+        handleUnauthorized(error, onUnauthorized);
+        throw error;
+      }
+    },
+    enabled: Boolean(projectId),
+    retry: false,
+  });
+}
+
+export function useProjectExceptionGroups(
+  projectId: string | undefined,
+  { onUnauthorized }: QueryOptions,
+) {
+  return useQuery({
+    queryKey: ["project-exceptions", projectId],
+    queryFn: async () => {
+      try {
+        const result = await requestJson<{ groups?: ProjectExceptionGroup[] }>(
+          `/api/v1/projects/${projectId}/exceptions`,
+        );
+        return result.groups ?? [];
       } catch (error) {
         handleUnauthorized(error, onUnauthorized);
         throw error;

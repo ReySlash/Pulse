@@ -29,3 +29,11 @@ export type ProjectAvailability = {
     resolvedAt: string | null;
   }>;
 };
+
+export type ProjectExceptionGroup = {
+  id: string;
+  type: string;
+  message: string;
+  route: string;
+  count: number;
+};

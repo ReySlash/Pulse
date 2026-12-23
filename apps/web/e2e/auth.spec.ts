@@ -54,6 +54,27 @@ test("authenticated_session_can_load_private_projects", async ({ request }) => {
   expect(overview.status()).toBe(200);
 });
 
+test("overview_empty_state_links_to_projects", async ({ page }) => {
+  await page.route("**/api/v1/projects", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ projects: [] }),
+    });
+  });
+  await page.goto("http://127.0.0.1:5173/");
+
+  await page.getByLabel("Email").fill(process.env.PULSE_TEST_EMAIL ?? "owner@example.test");
+  await page.getByLabel("Password").fill(process.env.PULSE_TEST_PASSWORD ?? "pulse-test-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { name: "Pulse overview" })).toBeVisible();
+
+  await expect(page.getByText("No projects yet", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Go to projects" }),
+  ).toHaveAttribute("href", "/projects");
+});
+
 test("invalid_credentials_remain_unauthenticated", async ({ page }) => {
   await page.goto("http://127.0.0.1:5173/");
 

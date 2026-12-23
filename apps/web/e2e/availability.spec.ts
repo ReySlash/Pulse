@@ -55,6 +55,11 @@ test("project_detail_displays_current_availability_and_incident_history", async 
     });
   });
 
+  await page.goto("http://127.0.0.1:5173/sign-in");
+  await page.getByLabel("Email").fill(process.env.PULSE_TEST_EMAIL ?? "owner@example.test");
+  await page.getByLabel("Password").fill(process.env.PULSE_TEST_PASSWORD ?? "pulse-test-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { name: "Pulse overview" })).toBeVisible();
   await page.goto("http://127.0.0.1:5173/");
 
   await expect(page.getByRole("heading", { name: "Pulse overview" })).toBeVisible();

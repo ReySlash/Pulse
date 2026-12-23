@@ -1,37 +1,23 @@
 import { useState } from "react";
-import {
-  ProjectRegistrationForm,
-  type RegisteredProject,
-} from "../../components/projects/ProjectRegistrationForm";
+import { Link } from "react-router-dom";
 import { Button } from "../../../components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogClose,
-  DialogHeader,
-  DialogTitle,
-} from "../../../components/ui/dialog";
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "../../../components/ui/card";
 import { useProjects } from "../../features/projects/hooks";
 import MetricsSection from "./Components/MetricsSection";
 import AvailabilitySection from "./Components/AvailabilitySection";
 import ExceptionGroupsSection from "./Components/ExceptionGroupsSection";
-import ProjectsSection from "./Components/ProjectsSection";
 
 export function OverviewPage() {
-  const [registeredProject, setRegisteredProject] =
-    useState<RegisteredProject | null>(null);
-  const [successOpen, setSuccessOpen] = useState(false);
   const [metricsRange, setMetricsRange] = useState("24h");
 
   const projectsQuery = useProjects();
   const projects = projectsQuery.data ?? [];
   const project = projects[0];
-
-  function handleRegistered(project: RegisteredProject) {
-    setRegisteredProject(project);
-    setSuccessOpen(true);
-  }
 
   return (
     <main className="mx-auto min-h-screen bg-background px-6 py-16 text-foreground">
@@ -45,46 +31,25 @@ export function OverviewPage() {
         Your private operational workspace is ready. Projects and telemetry will
         appear here in the next milestones.
       </p>
-      <ProjectRegistrationForm
-        onRegistered={handleRegistered}
-      />
-      <Dialog open={successOpen} onOpenChange={setSuccessOpen}>
-        <DialogContent className="gap-2">
-          <DialogHeader>
-            <DialogTitle>Project registered</DialogTitle>
-            <DialogDescription>
-              Save this ingestion key before closing this message.
-            </DialogDescription>
-          </DialogHeader>
-          {registeredProject && (
-            <dl className="space-y-3 rounded-lg border border-border bg-muted/30 p-4">
-              <div>
-                <dt className="text-sm text-muted-foreground">Name</dt>
-                <dd className="mt-1 font-medium text-foreground">
-                  {registeredProject.name}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-sm text-muted-foreground">Slug</dt>
-                <dd className="mt-1 font-mono text-sm text-foreground">
-                  {registeredProject.slug}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-sm text-muted-foreground">Ingestion Key</dt>
-                <dd>
-                  <code className="mt-1 block break-all font-mono text-xs text-foreground">
-                    {registeredProject.ingestionKey}
-                  </code>
-                </dd>
-              </div>
-            </dl>
-          )}
-          <div className="flex justify-center pt-0">
-            <DialogClose render={<Button type="button" />}>OK</DialogClose>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {!projectsQuery.isPending && !projectsQuery.isError && !project && (
+        <Card className="mt-10 max-w-2xl">
+          <CardHeader>
+            <CardTitle>No projects yet</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col items-start gap-4 text-muted-foreground">
+            <p>
+              Register a production application to start monitoring its health,
+              performance, and exceptions.
+            </p>
+            <Button render={<Link to="/projects" />}>Go to projects</Button>
+          </CardContent>
+        </Card>
+      )}
+      {projectsQuery.isError && (
+        <p role="alert" className="mt-10 text-destructive">
+          Service is temporarily unavailable.
+        </p>
+      )}
       <MetricsSection
         metricsRange={metricsRange}
         setMetricsRange={setMetricsRange}
@@ -96,7 +61,6 @@ export function OverviewPage() {
       <ExceptionGroupsSection
         projectId={project?.id}
       />
-      <ProjectsSection projectsQuery={projectsQuery} />
     </main>
   );
 }

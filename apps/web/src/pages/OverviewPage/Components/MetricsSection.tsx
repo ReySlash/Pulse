@@ -4,15 +4,12 @@ interface MetricsSectionProps {
   metricsRange: string;
   projectId?: string;
   setMetricsRange: (range: string) => void;
-  onUnauthorized: () => void;
 }
 
 function MetricsSection(props: MetricsSectionProps) {
-  const { metricsRange, setMetricsRange, onUnauthorized, projectId } = props;
+  const { metricsRange, setMetricsRange, projectId } = props;
 
-  const metricsQuery = useProjectMetrics(projectId, metricsRange, {
-    onUnauthorized,
-  });
+  const metricsQuery = useProjectMetrics(projectId, metricsRange);
   const metrics = metricsQuery.data ?? null;
   return (
     <section

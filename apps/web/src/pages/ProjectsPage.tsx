@@ -2,12 +2,8 @@ import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
 import { useProjects } from "../features/projects/hooks";
 
-type ProjectsPageProps = {
-  onUnauthorized: () => void;
-};
-
-export function ProjectsPage({ onUnauthorized }: ProjectsPageProps) {
-  const projectsQuery = useProjects({ onUnauthorized });
+export function ProjectsPage() {
+  const projectsQuery = useProjects();
   const projects = projectsQuery.data ?? [];
 
   return (

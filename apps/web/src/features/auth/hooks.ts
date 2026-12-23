@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { ApiError, requestJson } from "../../lib/api";
+import { queryKeys } from "../../lib/queryKeys";
 
 type SessionResponse = {
   authenticated: true;
@@ -7,7 +8,7 @@ type SessionResponse = {
 
 export function useSession() {
   return useQuery({
-    queryKey: ["auth", "session"],
+    queryKey: queryKeys.auth.session,
     queryFn: async (): Promise<SessionResponse | null> => {
       try {
         return await requestJson<SessionResponse>("/api/v1/auth/session");

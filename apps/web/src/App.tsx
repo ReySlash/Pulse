@@ -5,7 +5,6 @@ import {
   Navigate,
   Route,
   Routes,
-  useNavigate,
 } from "react-router-dom";
 import { AppShell } from "./components/layout/AppShell";
 import {
@@ -13,6 +12,7 @@ import {
   SessionUnavailable,
 } from "./features/auth/components/SessionBoundary";
 import { useSession } from "./features/auth/hooks";
+import { queryKeys } from "./lib/queryKeys";
 
 const LoginPage = lazy(() =>
   import("./pages/LoginPage").then(({ LoginPage }) => ({ default: LoginPage })),
@@ -42,7 +42,7 @@ function App() {
   }
 
   function handleSignedIn() {
-    void queryClient.invalidateQueries({ queryKey: ["auth", "session"] });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.auth.session });
   }
 
   return (
@@ -75,9 +75,6 @@ type AppRoutesProps = {
 };
 
 function AppRoutes({ authenticated, onSignedIn }: AppRoutesProps) {
-  const navigate = useNavigate();
-  const onUnauthorized = () => navigate("/overview", { replace: true });
-
   return (
     <Routes>
       <Route
@@ -97,15 +94,15 @@ function AppRoutes({ authenticated, onSignedIn }: AppRoutesProps) {
       >
         <Route
           path="/"
-          element={<OverviewPage onUnauthorized={onUnauthorized} />}
+          element={<OverviewPage />}
         />
         <Route
           path="/overview"
-          element={<OverviewPage onUnauthorized={onUnauthorized} />}
+          element={<OverviewPage />}
         />
         <Route
           path="/projects"
-          element={<ProjectsPage onUnauthorized={onUnauthorized} />}
+          element={<ProjectsPage />}
         />
         <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
         <Route path="*" element={<Navigate to="/overview" replace />} />

@@ -26,12 +26,10 @@ export type { RegisteredProject } from "../../features/projects/types";
 
 type ProjectRegistrationFormProps = {
   onRegistered?: (project: RegisteredProject) => void;
-  onUnauthorized?: () => void;
 };
 
 export function ProjectRegistrationForm({
   onRegistered,
-  onUnauthorized,
 }: ProjectRegistrationFormProps) {
   const [open, setOpen] = useState(false);
   const form = useForm<ProjectRegistrationValues>({
@@ -50,7 +48,6 @@ export function ProjectRegistrationForm({
     setError,
   } = form;
   const registrationMutation = useRegisterProject({
-    onUnauthorized: () => onUnauthorized?.(),
     onRegistered: (project) => {
       setOpen(false);
       reset();

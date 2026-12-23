@@ -18,17 +18,13 @@ import AvailabilitySection from "./Components/AvailabilitySection";
 import ExceptionGroupsSection from "./Components/ExceptionGroupsSection";
 import ProjectsSection from "./Components/ProjectsSection";
 
-type OverviewPageProps = {
-  onUnauthorized: () => void;
-};
-
-export function OverviewPage({ onUnauthorized }: OverviewPageProps) {
+export function OverviewPage() {
   const [registeredProject, setRegisteredProject] =
     useState<RegisteredProject | null>(null);
   const [successOpen, setSuccessOpen] = useState(false);
   const [metricsRange, setMetricsRange] = useState("24h");
 
-  const projectsQuery = useProjects({ onUnauthorized });
+  const projectsQuery = useProjects();
   const projects = projectsQuery.data ?? [];
   const project = projects[0];
 
@@ -51,7 +47,6 @@ export function OverviewPage({ onUnauthorized }: OverviewPageProps) {
       </p>
       <ProjectRegistrationForm
         onRegistered={handleRegistered}
-        onUnauthorized={onUnauthorized}
       />
       <Dialog open={successOpen} onOpenChange={setSuccessOpen}>
         <DialogContent className="gap-2">
@@ -94,15 +89,12 @@ export function OverviewPage({ onUnauthorized }: OverviewPageProps) {
         metricsRange={metricsRange}
         setMetricsRange={setMetricsRange}
         projectId={project?.id}
-        onUnauthorized={onUnauthorized}
       />
       <AvailabilitySection
         projectId={project?.id}
-        onUnauthorized={onUnauthorized}
       />
       <ExceptionGroupsSection
         projectId={project?.id}
-        onUnauthorized={onUnauthorized}
       />
       <ProjectsSection projectsQuery={projectsQuery} />
     </main>

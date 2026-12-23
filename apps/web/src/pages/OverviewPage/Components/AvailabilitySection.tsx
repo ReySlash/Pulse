@@ -1,15 +1,12 @@
 import { useProjectAvailability } from "../../../features/projects/hooks";
 
 interface AvailabilitySectionProps {
-  onUnauthorized: () => void;
   projectId?: string;
 }
 
 function AvailabilitySection(props: AvailabilitySectionProps) {
-  const { onUnauthorized, projectId } = props;
-  const availabilityQuery = useProjectAvailability(projectId, {
-    onUnauthorized,
-  });
+  const { projectId } = props;
+  const availabilityQuery = useProjectAvailability(projectId);
   const availability = availabilityQuery.data ?? null;
 
   return (

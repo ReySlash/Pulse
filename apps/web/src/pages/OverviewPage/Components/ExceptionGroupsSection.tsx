@@ -2,14 +2,11 @@ import { useProjectExceptionGroups } from "../../../features/projects/hooks";
 
 interface ExceptionGroupsSectionProps {
   projectId?: string;
-  onUnauthorized: () => void;
 }
 
 function ExceptionGroupsSection(props: ExceptionGroupsSectionProps) {
-  const { projectId, onUnauthorized } = props;
-  const exceptionGroupsQuery = useProjectExceptionGroups(projectId, {
-    onUnauthorized,
-  });
+  const { projectId } = props;
+  const exceptionGroupsQuery = useProjectExceptionGroups(projectId);
   const exceptionGroups = exceptionGroupsQuery.data ?? [];
   return (
     <section

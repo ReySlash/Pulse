@@ -1,4 +1,11 @@
-const API_BASE_URL = "http://127.0.0.1:8080";
+const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+const defaultApiBaseUrl = import.meta.env.PROD
+  ? "https://pulse-api.reyslash.com"
+  : "http://127.0.0.1:8080";
+const API_BASE_URL = (configuredApiBaseUrl ?? defaultApiBaseUrl).replace(
+  /\/$/,
+  "",
+);
 
 export class ApiError extends Error {
   readonly status: number;
@@ -26,5 +33,10 @@ export async function requestJson<T>(
     throw new ApiError(response.status);
   }
 
-  return response.json() as Promise<T>;
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  const responseText = await response.text();
+  return responseText ? (JSON.parse(responseText) as T) : (undefined as T);
 }

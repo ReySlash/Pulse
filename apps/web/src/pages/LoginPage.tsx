@@ -11,6 +11,7 @@ import {
 } from "../../components/ui/card";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
+import { ApiError, requestJson } from "../lib/api";
 
 type LoginPageProps = {
   onSignedIn: () => void;
@@ -27,24 +28,17 @@ export function LoginPage({ onSignedIn }: LoginPageProps) {
     setLoginError("");
 
     try {
-      const response = await fetch(
-        "http://127.0.0.1:8080/api/v1/auth/login?useCookies=true",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({ email, password }),
-        },
-      );
-      if (response.ok) {
-        onSignedIn();
-      } else if (response.status >= 500) {
-        setLoginError("Service is temporarily unavailable.");
-      } else {
+      await requestJson<void>("/api/v1/auth/login?useCookies=true", {
+        method: "POST",
+        body: JSON.stringify({ email, password }),
+      });
+      onSignedIn();
+    } catch (error) {
+      if (error instanceof ApiError && error.status < 500) {
         setLoginError("Invalid email or password.");
+      } else {
+        setLoginError("Service is temporarily unavailable.");
       }
-    } catch {
-      setLoginError("Service is temporarily unavailable.");
     }
   }
 

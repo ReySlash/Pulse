@@ -16,6 +16,8 @@ export type RegisterProjectInput = {
   healthUrl: string;
 };
 
+export type MetricsRange = "24h" | "7d" | "30d";
+
 export type ProjectMetrics = {
   requestVolume: number;
   errorRate: number;

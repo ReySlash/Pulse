@@ -4,7 +4,8 @@ Pulse is a private operations dashboard for the applications maintained by its o
 
 It will bring production health, performance, and exceptions into one place so problems are easier to notice and investigate.
 
-The project is being rebuilt incrementally. The current repository contains only the starting scaffold; product behavior will be discovered and implemented one small user story at a time.
+The project is being rebuilt incrementally. Product behavior is discovered and
+implemented one small user story at a time.
 
 ## Product context
 

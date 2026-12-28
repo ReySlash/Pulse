@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { webBaseUrl } from "./config";
 
 test("overview_displays_exception_groups_and_counts", async ({ page }) => {
   const projectId = "project-exceptions-e2e";
@@ -68,12 +69,12 @@ test("overview_displays_exception_groups_and_counts", async ({ page }) => {
     },
   );
 
-  await page.goto("http://127.0.0.1:5173/sign-in");
+  await page.goto(`${webBaseUrl}/sign-in`);
   await page.getByLabel("Email").fill(process.env.PULSE_TEST_EMAIL ?? "owner@example.test");
   await page.getByLabel("Password").fill(process.env.PULSE_TEST_PASSWORD ?? "pulse-test-password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Pulse overview" })).toBeVisible();
-  await page.goto("http://127.0.0.1:5173/");
+  await page.goto(`${webBaseUrl}/`);
 
   await expect(
     page.getByRole("heading", { name: "Pulse overview" }),

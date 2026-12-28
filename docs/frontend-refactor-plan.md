@@ -9,12 +9,11 @@ This document records the agreed screen plan and implementation order. It is a p
 ## Current state
 
 - The web app is a Vite SPA with React 19, Tailwind CSS v4, shadcn base-nova components, and TanStack Query.
-- The app currently has a sign-in page and one overview page.
-- The overview combines project registration, project listing, and request metrics in one screen.
-- Authentication state is optimistic in the app shell and is not restored through a session check.
-- The API base URL is hardcoded to localhost.
-- The app has no explicit route model or authenticated layout.
-- The current UI uses some raw controls and repeated custom markup where shadcn components should be composed.
+- The app has explicit `/sign-in`, `/overview`, `/projects`, and project-detail routes with an authenticated layout.
+- Authentication uses a session boundary and redirects unauthenticated users to `/sign-in`.
+- Project registration lives on the Projects screen; Overview links to Projects when no project exists.
+- The API base URL supports `VITE_API_BASE_URL` and defaults to the local API launch port during development.
+- Metrics, availability, and exception sections use shadcn Select, Alert, Empty, and Skeleton components for their states.
 - Existing frontend lint and production build checks pass.
 
 ## MVP screens and routes
@@ -88,6 +87,6 @@ Each slice is independently testable and stops for owner review before the next 
 
 ## Dependencies and boundaries
 
-The current API supports authentication, project registration/listing, ingestion-key rotation, request ingestion, request metrics, and availability incident history. Exception groups/details, health URL updates, and archive behavior require confirmed API contracts before their frontend slices can be completed.
+The current API supports authentication, project registration/listing, ingestion-key rotation, request ingestion, request metrics, availability incident history, and grouped exception reads. Exception-detail navigation, health URL updates, and archive behavior require confirmed API contracts before their frontend slices can be completed.
 
 The refactor does not add notifications, non-production monitoring, public registration, teams, billing, AI/MCP, or browser analytics.

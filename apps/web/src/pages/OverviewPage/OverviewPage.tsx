@@ -8,12 +8,15 @@ import {
   CardTitle,
 } from "../../../components/ui/card";
 import { useProjects } from "../../features/projects/hooks";
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "../../../components/ui/alert";
+import { Skeleton } from "../../../components/ui/skeleton";
+import type { MetricsRange } from "../../features/projects/types";
 import MetricsSection from "./Components/MetricsSection";
 import AvailabilitySection from "./Components/AvailabilitySection";
 import ExceptionGroupsSection from "./Components/ExceptionGroupsSection";
 
 export function OverviewPage() {
-  const [metricsRange, setMetricsRange] = useState("24h");
+  const [metricsRange, setMetricsRange] = useState<MetricsRange>("24h");
 
   const projectsQuery = useProjects();
   const projects = projectsQuery.data ?? [];
@@ -31,6 +34,28 @@ export function OverviewPage() {
         Your private operational workspace is ready. Projects and telemetry will
         appear here in the next milestones.
       </p>
+      {projectsQuery.isPending && (
+        <div className="mt-10 flex flex-col gap-3" role="status" aria-label="Loading projects">
+          <Skeleton className="h-5 w-32" />
+          <Skeleton className="h-24 w-full max-w-2xl" />
+        </div>
+      )}
+      {projectsQuery.isError && (
+        <Alert className="mt-10 max-w-2xl" variant="destructive">
+          <AlertTitle>Projects could not be loaded</AlertTitle>
+          <AlertDescription>Service is temporarily unavailable.</AlertDescription>
+          <AlertAction>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void projectsQuery.refetch()}
+            >
+              Try again
+            </Button>
+          </AlertAction>
+        </Alert>
+      )}
       {!projectsQuery.isPending && !projectsQuery.isError && !project && (
         <Card className="mt-10 max-w-2xl">
           <CardHeader>
@@ -45,22 +70,17 @@ export function OverviewPage() {
           </CardContent>
         </Card>
       )}
-      {projectsQuery.isError && (
-        <p role="alert" className="mt-10 text-destructive">
-          Service is temporarily unavailable.
-        </p>
+      {project && (
+        <>
+          <MetricsSection
+            metricsRange={metricsRange}
+            onRangeChange={setMetricsRange}
+            projectId={project.id}
+          />
+          <AvailabilitySection projectId={project.id} />
+          <ExceptionGroupsSection projectId={project.id} />
+        </>
       )}
-      <MetricsSection
-        metricsRange={metricsRange}
-        setMetricsRange={setMetricsRange}
-        projectId={project?.id}
-      />
-      <AvailabilitySection
-        projectId={project?.id}
-      />
-      <ExceptionGroupsSection
-        projectId={project?.id}
-      />
     </main>
   );
 }

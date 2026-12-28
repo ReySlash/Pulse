@@ -1,6 +1,6 @@
 # Pulse current state
 
-Last reviewed: 2026-12-21
+Last reviewed: 2026-12-28
 
 This is a concise implementation map for the current rewrite. Product scope and
 acceptance criteria remain in `docs/product/` and GitHub Issues; this document
@@ -10,10 +10,10 @@ should describe the code as it exists, not become a second requirements document
 
 Pulse is a private, single-owner operations dashboard. The current vertical
 slices cover authentication, registering production projects, receiving Kinetiq
-request telemetry, and monitoring project availability. Registered projects
-remain visible after a page reload.
+request telemetry, monitoring project availability, and grouped exception
+reporting. Registered projects remain visible after a page reload.
 
-Exception reporting and raw telemetry retention remain planned product scope.
+Raw telemetry retention remains planned product scope.
 
 ## Repository shape
 
@@ -33,6 +33,8 @@ routes remain in `Modules/SystemEndpoints`.
 ### Authentication
 
 - The application has a private owner sign-in flow backed by ASP.NET Core Identity.
+- The frontend verifies the session before rendering routes and redirects
+  unauthenticated users to `/sign-in`.
 - There is no public registration or multi-user/team workflow.
 
 ### Projects
@@ -74,6 +76,8 @@ closed with `OK` or the close control.
   milliseconds using nearest-rank calculation.
 - The overview displays the metrics for the selected fixed range and shows a
   no-telemetry message when the selected range has no requests.
+- Metrics, availability, and exception sections expose loading skeletons,
+  retryable service errors, and explicit empty states.
 - Automatic dashboard refresh is intentionally out of scope.
 
 ### Availability
@@ -87,6 +91,21 @@ closed with `OK` or the close control.
 - `GET /api/v1/projects/{projectId}/availability` returns the current status and
   incident history for the authenticated project.
 - The overview displays the current availability state and incident dates.
+
+### Exception groups
+
+- `GET /api/v1/projects/{projectId}/exceptions` returns grouped exception
+  records for an authenticated project.
+- The overview displays exception type, message, route, and occurrence count.
+
+### Frontend architecture
+
+- The web app is a React 19/Vite SPA with React Router, TanStack Query, and a
+  session boundary around authenticated routes.
+- The API base URL uses `VITE_API_BASE_URL` when provided and defaults to
+  `http://localhost:5125` during local development.
+- The frontend uses shadcn components for alerts, empty states, loading
+  skeletons, forms, navigation, and bounded selection controls.
 
 ## Architecture decisions
 
@@ -130,13 +149,15 @@ container password for the test process rather than changing tracked configurati
 The development stack is started with Docker Compose. The web app talks to the
 local API, and the API uses the development PostgreSQL database.
 
-Latest full validation: 22 API tests, 17 Playwright tests, web build, web lint,
-and whitespace checks passed.
+Latest frontend validation: web build, web lint, and whitespace checks passed;
+the Playwright suite contains 20 tests. Full E2E execution requires the local
+API and web development servers to be running. API test execution also requires
+the development test database and writable build output.
 
 ## Pending product areas
 
-The approved MVP still includes the Kinetiq sender integration, grouped
-exceptions, and raw telemetry retention. Their detailed behavior remains
+The approved MVP still includes the Kinetiq sender integration and raw
+telemetry retention. Their detailed behavior remains
 governed by the story stack and should be implemented one vertical slice at a
 time.
 

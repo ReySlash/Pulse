@@ -1,15 +1,16 @@
 import { expect, test } from "@playwright/test";
+import { webBaseUrl } from "./config";
 
 test("owner_can_register_kinetiq_from_projects", async ({ page }) => {
   const slug = `kinetiq-e2e-${Date.now()}`;
 
-  await page.goto("http://127.0.0.1:5173/projects");
+  await page.goto(`${webBaseUrl}/projects`);
 
   await page.getByLabel("Email").fill(process.env.PULSE_TEST_EMAIL ?? "owner@example.test");
   await page.getByLabel("Password").fill(process.env.PULSE_TEST_PASSWORD ?? "pulse-test-password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Pulse overview" })).toBeVisible();
-  await page.goto("http://127.0.0.1:5173/projects");
+  await page.goto(`${webBaseUrl}/projects`);
 
   await page.getByRole("button", { name: "Add new project" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
@@ -39,13 +40,13 @@ test("owner_can_register_kinetiq_from_projects", async ({ page }) => {
 });
 
 test("cancel_closes_project_registration_modal", async ({ page }) => {
-  await page.goto("http://127.0.0.1:5173/projects");
+  await page.goto(`${webBaseUrl}/projects`);
 
   await page.getByLabel("Email").fill(process.env.PULSE_TEST_EMAIL ?? "owner@example.test");
   await page.getByLabel("Password").fill(process.env.PULSE_TEST_PASSWORD ?? "pulse-test-password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Pulse overview" })).toBeVisible();
-  await page.goto("http://127.0.0.1:5173/projects");
+  await page.goto(`${webBaseUrl}/projects`);
 
   await page.getByRole("button", { name: "Add new project" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
@@ -56,13 +57,13 @@ test("cancel_closes_project_registration_modal", async ({ page }) => {
 });
 
 test("close_icon_closes_project_registration_modal", async ({ page }) => {
-  await page.goto("http://127.0.0.1:5173/projects");
+  await page.goto(`${webBaseUrl}/projects`);
 
   await page.getByLabel("Email").fill(process.env.PULSE_TEST_EMAIL ?? "owner@example.test");
   await page.getByLabel("Password").fill(process.env.PULSE_TEST_PASSWORD ?? "pulse-test-password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Pulse overview" })).toBeVisible();
-  await page.goto("http://127.0.0.1:5173/projects");
+  await page.goto(`${webBaseUrl}/projects`);
 
   await page.getByRole("button", { name: "Add new project" }).click();
   await expect(page.getByRole("dialog", { name: "Add new project" })).toBeVisible();
@@ -73,13 +74,13 @@ test("close_icon_closes_project_registration_modal", async ({ page }) => {
 });
 
 test("cancel_clears_project_registration_form_when_reopened", async ({ page }) => {
-  await page.goto("http://127.0.0.1:5173/projects");
+  await page.goto(`${webBaseUrl}/projects`);
 
   await page.getByLabel("Email").fill(process.env.PULSE_TEST_EMAIL ?? "owner@example.test");
   await page.getByLabel("Password").fill(process.env.PULSE_TEST_PASSWORD ?? "pulse-test-password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Pulse overview" })).toBeVisible();
-  await page.goto("http://127.0.0.1:5173/projects");
+  await page.goto(`${webBaseUrl}/projects`);
 
   await page.getByRole("button", { name: "Add new project" }).click();
   await page.getByLabel("Project name").fill("Temporary project");
@@ -95,13 +96,13 @@ test("cancel_clears_project_registration_form_when_reopened", async ({ page }) =
 });
 
 test("duplicate_slug_shows_registration_error", async ({ page }) => {
-  await page.goto("http://127.0.0.1:5173/projects");
+  await page.goto(`${webBaseUrl}/projects`);
 
   await page.getByLabel("Email").fill(process.env.PULSE_TEST_EMAIL ?? "owner@example.test");
   await page.getByLabel("Password").fill(process.env.PULSE_TEST_PASSWORD ?? "pulse-test-password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Pulse overview" })).toBeVisible();
-  await page.goto("http://127.0.0.1:5173/projects");
+  await page.goto(`${webBaseUrl}/projects`);
   await page.getByRole("button", { name: "Add new project" }).click();
 
   await page.getByLabel("Project name").fill("Another project");
@@ -116,13 +117,13 @@ test("duplicate_slug_shows_registration_error", async ({ page }) => {
 });
 
 test("invalid_slug_shows_registration_error", async ({ page }) => {
-  await page.goto("http://127.0.0.1:5173/projects");
+  await page.goto(`${webBaseUrl}/projects`);
 
   await page.getByLabel("Email").fill(process.env.PULSE_TEST_EMAIL ?? "owner@example.test");
   await page.getByLabel("Password").fill(process.env.PULSE_TEST_PASSWORD ?? "pulse-test-password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Pulse overview" })).toBeVisible();
-  await page.goto("http://127.0.0.1:5173/projects");
+  await page.goto(`${webBaseUrl}/projects`);
   await page.getByRole("button", { name: "Add new project" }).click();
 
   await page.getByLabel("Project name").fill("Another project");

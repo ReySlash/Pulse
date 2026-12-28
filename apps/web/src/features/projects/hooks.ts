@@ -8,6 +8,7 @@ import type {
   ProjectMetrics,
   RegisterProjectInput,
   RegisteredProject,
+  MetricsRange,
 } from "./types";
 
 export function useProjects() {
@@ -25,7 +26,7 @@ export function useProjects() {
 
 export function useProjectMetrics(
   projectId: string | undefined,
-  range: string,
+  range: MetricsRange,
 ) {
   return useQuery({
     queryKey: projectId

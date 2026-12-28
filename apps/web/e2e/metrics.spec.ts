@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { apiBaseUrl, webBaseUrl } from "./config";
 
 async function showOnlyProject(page: Page, projectId: string) {
   await page.route("**/api/v1/projects", async (route) => {
@@ -19,13 +20,13 @@ test("overview_displays_metrics_for_the_selected_time_range", async ({ page }) =
   const suffix = `metrics-e2e-${Date.now()}`;
   const now = new Date();
 
-  await page.goto("http://127.0.0.1:5173/");
+  await page.goto(`${webBaseUrl}/`);
   await page.getByLabel("Email").fill(process.env.PULSE_TEST_EMAIL ?? "owner@example.test");
   await page.getByLabel("Password").fill(process.env.PULSE_TEST_PASSWORD ?? "pulse-test-password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Pulse overview" })).toBeVisible();
 
-  const registration = await page.request.post("http://127.0.0.1:8080/api/v1/projects", {
+  const registration = await page.request.post(`${apiBaseUrl}/api/v1/projects`, {
     data: {
       name: `000 Metrics ${suffix}`,
       slug: suffix,
@@ -45,7 +46,7 @@ test("overview_displays_metrics_for_the_selected_time_range", async ({ page }) =
     },
   ]) {
     const ingestion = await page.request.post(
-      "http://127.0.0.1:8080/api/v1/ingestion/requests",
+      `${apiBaseUrl}/api/v1/ingestion/requests`,
       {
         headers: { "X-Ingestion-Key": project.ingestionKey },
         data: {
@@ -63,7 +64,8 @@ test("overview_displays_metrics_for_the_selected_time_range", async ({ page }) =
   await expect(page.getByText("Request volume")).toBeVisible();
   await expect(page.getByText("Request volume").locator("..")).toContainText("1");
 
-  await page.getByLabel("Metrics time range").selectOption("7d");
+  await page.getByLabel("Metrics time range").click();
+  await page.getByRole("option", { name: "7 days" }).click();
 
   await expect(page.getByText("Request volume").locator("..")).toContainText("2");
   await expect(page.getByText("5xx error rate").locator("..")).toContainText("0.5");
@@ -72,13 +74,13 @@ test("overview_displays_metrics_for_the_selected_time_range", async ({ page }) =
 test("overview_displays_no_data_for_an_empty_time_range", async ({ page }) => {
   const suffix = `empty-metrics-e2e-${Date.now()}`;
 
-  await page.goto("http://127.0.0.1:5173/");
+  await page.goto(`${webBaseUrl}/`);
   await page.getByLabel("Email").fill(process.env.PULSE_TEST_EMAIL ?? "owner@example.test");
   await page.getByLabel("Password").fill(process.env.PULSE_TEST_PASSWORD ?? "pulse-test-password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Pulse overview" })).toBeVisible();
 
-  const registration = await page.request.post("http://127.0.0.1:8080/api/v1/projects", {
+  const registration = await page.request.post(`${apiBaseUrl}/api/v1/projects`, {
     data: {
       name: `000 Empty ${suffix}`,
       slug: suffix,
@@ -90,7 +92,7 @@ test("overview_displays_no_data_for_an_empty_time_range", async ({ page }) => {
 
   const project = await registration.json();
   const ingestion = await page.request.post(
-    "http://127.0.0.1:8080/api/v1/ingestion/requests",
+    `${apiBaseUrl}/api/v1/ingestion/requests`,
     {
       headers: { "X-Ingestion-Key": project.ingestionKey },
       data: {
